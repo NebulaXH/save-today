@@ -30,8 +30,8 @@
 > 如需打包 iOS 原生壳 IPA，也可参考朋友维护的 iOS 适配分支 [Monica-624/save-today-for-iOS](https://github.com/Monica-624/save-today-for-iOS)。
 
 ### 方式二：Android 用户（安装独立离线 APK）
-1. 前往本仓库 [Releases 最新版](https://github.com/NebulaXH/save-today/releases/latest) 下载安卓安装包（当前 `v1.1.0` 约 `409 KiB` / `419,100` 字节，**零联网权限**）；
-2. 在手机上安装（如系统提示未知来源，允许本次安装即可；若此前装过 `v1.0.1` 旧签名包，请先「复制备份」保存文本、卸载旧版后再安装 `v1.1.0`）；
+1. 前往本仓库 [Releases 最新版](https://github.com/NebulaXH/save-today/releases/latest) 下载安卓安装包（当前 `v1.1.1` 约 `409 KiB` / `419,100` 字节，**零联网权限**）；
+2. 在手机上安装（如系统提示未知来源，允许本次安装即可；若此前装过旧签名包，请先「复制备份」保存文本、卸载旧版后再安装 `v1.1.1`）；
 3. 支持系统返回键优先收起内部弹窗、多线程安全原子写盘与状态栏安全区适配。
 
 ---
@@ -42,6 +42,12 @@
 - `android/`：Android 原生 WebView 离线壳工程（纯 JDK 17 + Android SDK build-tools 34 编译，[MainActivity.java](./android/src/com/guian/savetoday/MainActivity.java) 提供线程安全的 `SaveBridge` 持久化、剪贴板、Toast、JS 弹窗与安全区适配）。
 - `dist/今日省钱.apk`：本地构建产物（发布包请以 Releases 附件为准）。
 - `tests/v11.test.html`：浏览器端自动化回归测试集（覆盖净省模型、解析边界、编辑/撤销、目标与结余带入、回顾趋势、导入校验与快照恢复等 15 项测试）。
+
+---
+
+## 🐛 v1.1.1 热修内容
+
+- **修复 Android 启动闪退**：修复部分 Android 11/12+ 机型（Android 12 实机 / MuMu 模拟器复现）在 `MainActivity.onCreate()` 中于 `setContentView()` 之前调用 `window.getInsetsController()` 导致 `DecorView` 为空并抛出 `NullPointerException` 闪退的问题；改为在 `setContentView()` 之后通过 `applySystemBarAppearance(window)` 安全设置状态栏/导航栏外观。
 
 ---
 
