@@ -16,18 +16,42 @@ $platDir = Get-ChildItem "D:\android\sdk\platforms" -Directory | Select-Object -
 $androidJar = Join-Path $platDir.FullName "android.jar"
 
 $proj = "E:\Gemini\save-today-app"
+$ghRepo = Join-Path $proj "gh-repo"
 $build = Join-Path $proj "build"
 $genSrc = Join-Path $build "gen"
 $classes = Join-Path $build "classes"
 $dexOut = Join-Path $build "dex"
 $distDir = Join-Path $proj "dist"
 
+$ks = if ($env:SAVETODAY_KEYSTORE) { $env:SAVETODAY_KEYSTORE } else { Join-Path $proj "savetoday-release.keystore" }
+$ksAlias = if ($env:SAVETODAY_KEY_ALIAS) { $env:SAVETODAY_KEY_ALIAS } else { "savetoday" }
+$ksPass = $env:SAVETODAY_KS_PASS
+$keyPass = if ($env:SAVETODAY_KEY_PASS) { $env:SAVETODAY_KEY_PASS } else { $ksPass }
+
+if (-not $ksPass) {
+  $sec = Read-Host "Enter keystore password (or set SAVETODAY_KS_PASS)" -AsSecureString
+  $bstr = [System.Runtime.InteropServices.Marshal]::SecureStringToBSTR($sec)
+  try { $ksPass = [System.Runtime.InteropServices.Marshal]::PtrToStringAuto($bstr) }
+  finally { [System.Runtime.InteropServices.Marshal]::ZeroFreeBSTR($bstr) }
+  $keyPass = $ksPass
+}
+if (-not $ksPass) { throw "Keystore password is required via SAVETODAY_KS_PASS or interactive prompt" }
+
+# Sync single-source-of-truth HTML from gh-repo/docs/index.html to android assets
+$docsHtml = Join-Path $ghRepo "docs\index.html"
+if (Test-Path $docsHtml) {
+  Copy-Item $docsHtml (Join-Path $proj "assets\index.html") -Force
+  Copy-Item $docsHtml (Join-Path $ghRepo "android\assets\index.html") -Force
+}
+Copy-Item (Join-Path $proj "src\com\guian\savetoday\MainActivity.java") (Join-Path $ghRepo "android\src\com\guian\savetoday\MainActivity.java") -Force
+Copy-Item (Join-Path $proj "AndroidManifest.xml") (Join-Path $ghRepo "android\AndroidManifest.xml") -Force
+Copy-Item (Join-Path $proj "build-apk.ps1") (Join-Path $ghRepo "android\build-apk.ps1") -Force
+
 Remove-Item $build -Recurse -Force -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force -Path $genSrc, $classes, $dexOut, $distDir | Out-Null
 
-$ks = Join-Path $proj "savetoday.keystore"
 if (-not (Test-Path $ks)) {
-  & $keytool -genkeypair -noprompt -keystore $ks -storepass savetoday123 -alias savetoday -keypass savetoday123 -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=SaveToday, OU=App, O=Community, L=CN, ST=CN, C=CN"
+  & $keytool -genkeypair -noprompt -keystore $ks -storepass $ksPass -alias $ksAlias -keypass $keyPass -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=SaveToday, OU=App, O=Community, L=CN, ST=CN, C=CN"
   if ($LASTEXITCODE -ne 0) { throw "keytool failed" }
 }
 
@@ -42,8 +66,8 @@ $unaligned = Join-Path $build "app-unaligned.apk"
   -A (Join-Path $proj "assets") `
   --min-sdk-version 24 `
   --target-sdk-version 34 `
-  --version-code 2 `
-  --version-name "1.0.1" `
+  --version-code 3 `
+  --version-name "1.1.0" `
   (Join-Path $build "res.zip")
 if ($LASTEXITCODE -ne 0) { throw "aapt2 link failed" }
 
@@ -69,12 +93,23 @@ $aligned = Join-Path $build "app-aligned.apk"
 if ($LASTEXITCODE -ne 0) { throw "zipalign failed" }
 
 $outApk = Join-Path $distDir "今日省钱.apk"
-& $java -jar $apksignerJar sign --ks $ks --ks-pass "pass:savetoday123" --ks-key-alias savetoday --key-pass "pass:savetoday123" --out $outApk $aligned
-if ($LASTEXITCODE -ne 0) { throw "apksigner sign failed" }
+$hadKsEnv = Test-Path Env:SAVETODAY_KS_PASS
+$hadKeyEnv = Test-Path Env:SAVETODAY_KEY_PASS
+$prevKsEnv = $env:SAVETODAY_KS_PASS
+$prevKeyEnv = $env:SAVETODAY_KEY_PASS
+$env:SAVETODAY_KS_PASS = $ksPass
+$env:SAVETODAY_KEY_PASS = $keyPass
+try {
+  & $java -jar $apksignerJar sign --ks $ks --ks-pass "env:SAVETODAY_KS_PASS" --ks-key-alias $ksAlias --key-pass "env:SAVETODAY_KEY_PASS" --out $outApk $aligned
+  if ($LASTEXITCODE -ne 0) { throw "apksigner sign failed" }
+} finally {
+  if ($hadKsEnv) { $env:SAVETODAY_KS_PASS = $prevKsEnv } else { Remove-Item Env:SAVETODAY_KS_PASS -ErrorAction SilentlyContinue }
+  if ($hadKeyEnv) { $env:SAVETODAY_KEY_PASS = $prevKeyEnv } else { Remove-Item Env:SAVETODAY_KEY_PASS -ErrorAction SilentlyContinue }
+}
 
 & $java -jar $apksignerJar verify --verbose $outApk
 if ($LASTEXITCODE -ne 0) { throw "apksigner verify failed" }
 
-$deskApk = "C:\Users\14386\Desktop\今日省钱.apk"
-Copy-Item $outApk $deskApk -Force
+Copy-Item $outApk (Join-Path $ghRepo "dist\今日省钱.apk") -Force
+Copy-Item $outApk "C:\Users\14386\Desktop\今日省钱.apk" -Force
 Write-Host "SAVETODAY_APK_OK: $outApk ($( (Get-Item $outApk).Length ) bytes)"

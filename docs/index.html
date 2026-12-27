@@ -2,13 +2,13 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>今日省钱</title>
   <meta name="theme-color" content="#059669" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="今日省钱" />
-  <link rel="apple-touch-icon" href="./icon-512.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
   <link rel="icon" type="image/png" href="./icon-192.png" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <style>
@@ -20,8 +20,13 @@
       --accent-dark: #059669;
       --text: #163026;
       --muted: #5b756a;
+      --warm: #b45309;
+      --warm-bg: #fff7ed;
+      --warm-border: #fed7aa;
+      --shadow: 0 8px 24px rgba(16, 185, 129, 0.08);
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html { -webkit-text-size-adjust: 100%; }
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
@@ -30,11 +35,18 @@
       min-height: 100dvh;
       display: flex;
       flex-direction: column;
+      overscroll-behavior-y: none;
     }
+    button, input, textarea { font-family: inherit; }
+    button { color: inherit; }
+    [hidden] { display: none !important; }
     header {
       background: linear-gradient(135deg, #059669, #10b981);
       color: #fff;
-      padding: 14px 16px 12px;
+      padding-top: calc(14px + env(safe-area-inset-top, 0px));
+      padding-right: calc(16px + env(safe-area-inset-right, 0px));
+      padding-bottom: 12px;
+      padding-left: calc(16px + env(safe-area-inset-left, 0px));
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -44,343 +56,602 @@
       top: 0;
       z-index: 20;
     }
-    .brand { display: flex; flex-direction: column; gap: 2px; cursor: pointer; }
+    .brand { display: flex; flex-direction: column; gap: 2px; cursor: pointer; border: 0; padding: 0; background: transparent; text-align: left; color: #fff; }
     .brand-title { font-size: 18px; font-weight: 800; display: flex; align-items: center; gap: 6px; }
+    .brand-edit { font-size: 12px; opacity: 0.8; }
     .brand-sub { font-size: 11px; opacity: 0.9; }
     .head-actions { display: flex; gap: 6px; }
-    .hbtn {
-      padding: 5px 10px;
-      border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.35);
-      background: rgba(255, 255, 255, 0.16);
-      color: #fff;
-      font-size: 12px;
-      cursor: pointer;
-    }
+    .hbtn { padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.35); background: rgba(255, 255, 255, 0.16); color: #fff; font-size: 12px; cursor: pointer; }
     main {
       width: min(680px, 100%);
       margin: 0 auto;
-      padding: 14px 12px 28px;
+      padding-top: 12px;
+      padding-right: calc(12px + env(safe-area-inset-right, 0px));
+      padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+      padding-left: calc(12px + env(safe-area-inset-left, 0px));
       display: flex;
       flex-direction: column;
       gap: 12px;
     }
-    .hero {
-      background: linear-gradient(135deg, #ffffff 0%, #ecfdf5 100%);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 16px;
-      box-shadow: 0 8px 24px rgba(16, 185, 129, 0.08);
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
+    .view { display: flex; flex-direction: column; gap: 12px; }
+    .hero { background: linear-gradient(135deg, #ffffff 0%, #ecfdf5 100%); border: 1px solid var(--border); border-radius: 18px; padding: 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 8px; }
     .hero-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
-    .hero-label { font-size: 13px; font-weight: 600; color: var(--accent-dark); }
-    .hero-amt { font-size: 34px; font-weight: 900; color: #064e3b; line-height: 1.08; letter-spacing: -0.5px; }
-    .hero-hint {
-      font-size: 13px;
-      color: #047857;
-      background: rgba(16, 185, 129, 0.1);
-      padding: 7px 11px;
-      border-radius: 10px;
+    .hero-label { font-size: 13px; font-weight: 700; color: var(--accent-dark); }
+    .hero-amt { font-size: 34px; font-weight: 900; color: #064e3b; line-height: 1.08; letter-spacing: -0.5px; font-variant-numeric: tabular-nums; }
+    .hero.neg .hero-amt { color: var(--warm); }
+    .hero-hint { font-size: 13px; color: #047857; background: rgba(16, 185, 129, 0.1); padding: 7px 11px; border-radius: 10px; line-height: 1.5; }
+    .net-breakdown { display: flex; flex-wrap: wrap; gap: 6px; }
+    .net-pill { font-size: 12px; font-weight: 700; padding: 4px 9px; border-radius: 9px; font-variant-numeric: tabular-nums; }
+    .net-pill.saved { background: #dcfce7; color: #047857; }
+    .net-pill.failed { background: #ffedd5; color: #b45309; }
+    .stat-pill { font-size: 12px; padding: 4px 10px; border-radius: 999px; background: #fff; border: 1px solid var(--border); color: #065f46; font-weight: 600; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 13px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.03); }
+    input[type="text"], input[type="number"], input[type="date"], input[type="time"], input[type="datetime-local"], .text-input {
+      width: 100%; min-height: 42px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border); font-size: 16px; outline: none; background: #f9fefb; color: var(--text);
     }
-    .stats-row { display: flex; gap: 8px; flex-wrap: wrap; }
-    .stat-pill {
-      font-size: 12px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: #fff;
-      border: 1px solid var(--border);
-      color: #065f46;
-      font-weight: 600;
-    }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 13px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.03);
-    }
-    .input-row { display: flex; gap: 8px; }
-    input[type="text"] {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      font-size: 16px;
-      font-family: inherit;
-      outline: none;
-      background: #f9fefb;
-      color: var(--text);
-    }
-    input[type="text"]:focus { border-color: var(--accent); background: #fff; }
-    .note-row { display: flex; gap: 8px; }
-    .note-row input { font-size: 14px; padding: 8px 12px; }
-    .save-btn {
-      flex-shrink: 0;
-      padding: 0 18px;
-      border-radius: 12px;
-      border: none;
-      background: linear-gradient(135deg, #10b981, #059669);
-      color: #fff;
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
-      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.28);
-    }
-    .save-btn:active { transform: scale(0.98); }
+    input:focus, textarea:focus { border-color: var(--accent); background: #fff; }
+    .note-row { display: flex; gap: 6px; }
+    .note-row input { flex: 1; min-width: 0; font-size: 16px; padding: 8px 10px; }
+    .save-btn, .fail-btn { flex-shrink: 0; padding: 0 10px; border-radius: 12px; border: none; font-size: 14px; font-weight: 700; cursor: pointer; min-height: 42px; }
+    .save-btn { background: linear-gradient(135deg, #10b981, #059669); color: #fff; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.28); }
+    .fail-btn { background: var(--warm-bg); color: var(--warm); border: 1px solid var(--warm-border); }
+    .save-btn:active, .fail-btn:active { transform: scale(0.98); }
     .chips { display: flex; gap: 6px; flex-wrap: wrap; }
-    .chip {
-      padding: 5px 10px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: #f0fdf4;
-      color: #065f46;
-      font-size: 12px;
-      cursor: pointer;
-    }
+    .chip { padding: 5px 10px; border-radius: 999px; border: 1px solid var(--border); background: #f0fdf4; color: #065f46; font-size: 12px; cursor: pointer; }
     .chip:active { background: #dcfce7; }
-    .day-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--muted);
-      padding: 6px 4px 2px;
+    .list-head { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; color: var(--muted); padding: 4px 4px 0; }
+    .list-box { display: flex; flex-direction: column; gap: 8px; margin-bottom: 8px; }
+    .record { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 10px 11px; display: flex; align-items: center; gap: 9px; }
+    .record.fail { background: #fffaf5; border-color: #fde6cc; }
+    .record-icon { width: 30px; height: 30px; flex: 0 0 30px; border-radius: 10px; background: #ecfdf5; display: grid; place-items: center; font-size: 17px; }
+    .record.fail .record-icon { background: #ffedd5; }
+    .record-main { flex: 1; min-width: 0; }
+    .record-line { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .record-name { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .record-meta { margin-top: 3px; color: var(--muted); font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .record-amt { flex-shrink: 0; font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; color: #047857; }
+    .record.fail .record-amt { color: var(--warm); }
+    .type-tag { flex-shrink: 0; font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 999px; background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+    .type-tag.fail { background: #ffedd5; color: #b45309; border-color: var(--warm-border); }
+    .icon-btn { flex-shrink: 0; width: 32px; height: 32px; border-radius: 10px; border: 1px solid var(--border); background: #fff; cursor: pointer; font-size: 15px; line-height: 1; color: var(--muted); }
+    .empty { text-align: center; padding: 26px 16px; color: var(--muted); font-size: 13px; background: rgba(255, 255, 255, 0.72); border: 1px dashed var(--border); border-radius: 14px; line-height: 1.7; }
+    .goal-mini { width: 100%; text-align: left; border: 1px solid var(--border); border-radius: 15px; background: #fff; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; cursor: pointer; box-shadow: 0 3px 12px rgba(16, 185, 129, 0.05); }
+    .goal-mini-empty { flex-direction: row; align-items: center; justify-content: space-between; color: var(--accent-dark); font-size: 13px; font-weight: 700; }
+    .goal-mini-line { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 800; }
+    .goal-mini-line .goal-mini-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .goal-mini-pct { color: var(--accent-dark); font-size: 12px; white-space: nowrap; }
+    .goal-mini-bar { height: 7px; border-radius: 99px; background: #d1fae5; overflow: hidden; }
+    .goal-mini-bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #34d399, #059669); }
+    .goal-mini-foot { display: flex; justify-content: space-between; color: var(--muted); font-size: 11.5px; gap: 8px; }
+    .tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: flex; justify-content: space-around; align-items: flex-start; padding: 5px 8px calc(5px + env(safe-area-inset-bottom, 0px)); background: rgba(255, 255, 255, 0.96); border-top: 1px solid rgba(16, 185, 129, 0.16); box-shadow: 0 -4px 20px rgba(15, 23, 42, 0.06); backdrop-filter: blur(12px); }
+    .tab { flex: 1; max-width: 140px; background: none; border: 0; padding: 2px 0; display: flex; flex-direction: column; align-items: center; gap: 1px; color: var(--muted); font-size: 11px; font-weight: 600; cursor: pointer; }
+    .tab-ico { width: 38px; height: 27px; border-radius: 12px; display: grid; place-items: center; }
+    .tab-ico svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .tab.active { color: var(--accent-dark); font-weight: 800; }
+    .tab.active .tab-ico { background: #d1fae5; }
+    body.keyboard-open .tabbar { display: none; }
+    .page-head { display: flex; justify-content: space-between; align-items: baseline; padding: 2px 4px; }
+    .page-head h2 { margin: 0; font-size: 22px; letter-spacing: -0.3px; }
+    .page-head span { color: var(--muted); font-size: 12px; }
+    .goal-card { background: linear-gradient(145deg, #ffffff, #effdf5); border: 1px solid var(--border); border-radius: 20px; padding: 15px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 9px; }
+    .goal-card.reached { background: linear-gradient(145deg, #059669, #10b981); color: #fff; border-color: #059669; }
+    .goal-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .goal-label { color: var(--accent-dark); font-size: 12px; font-weight: 700; }
+    .goal-card.reached .goal-label { color: #d1fae5; }
+    .goal-status { font-size: 11px; padding: 3px 8px; border-radius: 999px; background: #e9fbf1; color: #047857; font-weight: 700; border: 1px solid #a7f3d0; }
+    .goal-card.reached .goal-status { background: rgba(255, 255, 255, 0.18); color: #fff; border-color: rgba(255, 255, 255, 0.35); }
+    .goal-name { margin: 0; font-size: 25px; font-weight: 900; line-height: 1.25; letter-spacing: -0.4px; overflow-wrap: anywhere; }
+    .goal-progress { display: flex; align-items: center; gap: 13px; }
+    .goal-ring { width: 108px; height: 108px; flex: 0 0 108px; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(var(--accent) calc(var(--pct) * 1%), #d6f0e3 0); }
+    .goal-card.reached .goal-ring { background: conic-gradient(#ffffff calc(var(--pct) * 1%), rgba(255, 255, 255, 0.25) 0); }
+    .goal-ring-inner { width: 84px; height: 84px; border-radius: 50%; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; }
+    .goal-ring-inner b { font-size: 27px; font-weight: 900; line-height: 1; color: var(--text); }
+    .goal-ring-inner span { font-size: 10px; color: var(--muted); }
+    .goal-nums { flex: 1; min-width: 0; }
+    .goal-quiet, .goal-target, .goal-start { color: var(--muted); font-size: 11px; }
+    .goal-achieved { font-size: 26px; font-weight: 900; letter-spacing: -0.3px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+    .goal-target { margin-top: 2px; }
+    .goal-start { margin-top: 3px; line-height: 1.35; }
+    .goal-remaining { display: inline-block; margin-top: 5px; padding: 3px 8px; border-radius: 8px; background: var(--warm-bg); color: var(--warm); font-size: 14px; font-weight: 800; }
+    .goal-card.reached .goal-remaining { background: rgba(255, 255, 255, 0.18); color: #fff; }
+    .goal-card.reached .goal-quiet, .goal-card.reached .goal-target, .goal-card.reached .goal-start { color: #d1fae5; }
+    .goal-card.reached .goal-ring-inner b { color: var(--text); }
+    .goal-formula { text-align: center; color: var(--muted); font-size: 11.5px; border-top: 1px solid rgba(16, 185, 129, 0.14); padding-top: 8px; }
+    .goal-card.reached .goal-formula { color: #d1fae5; border-color: rgba(255, 255, 255, 0.2); }
+    .goal-month-stats { display: flex; gap: 8px; }
+    .goal-month-stats > div { flex: 1; background: #fff; border: 1px solid var(--border); border-radius: 11px; padding: 8px 10px; display: flex; flex-direction: column; gap: 2px; }
+    .goal-month-stats span { font-size: 11px; color: var(--muted); }
+    .goal-month-stats strong { font-size: 17px; color: #064e3b; }
+    .goal-month-stats strong.warm { color: var(--warm); }
+    .goal-callout { font-size: 12.5px; line-height: 1.55; padding: 8px 11px; border-radius: 11px; background: var(--warm-bg); color: var(--warm); border: 1px dashed var(--warm-border); }
+    .goal-callout.reached { background: rgba(255, 255, 255, 0.16); color: #fff; border-color: rgba(255, 255, 255, 0.3); }
+    .goal-actions { display: flex; flex-direction: column; gap: 8px; }
+    .btn-primary { border: 0; border-radius: 13px; background: linear-gradient(135deg, #10b981, #059669); color: #fff; padding: 12px 14px; font-size: 15px; font-weight: 800; cursor: pointer; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25); }
+    .btn-ghost { border: 1px solid var(--border); border-radius: 13px; background: #fff; color: #065f46; padding: 11px 14px; font-size: 14px; font-weight: 700; cursor: pointer; }
+    .link-btn { border: 0; background: transparent; color: var(--accent-dark); font-size: 12px; font-weight: 700; cursor: pointer; padding: 8px 4px; }
+    .goal-history-wrap { text-align: center; }
+    .goal-empty, .goal-done-card { background: #fff; border: 1px solid var(--border); border-radius: 18px; padding: 18px 16px; display: flex; flex-direction: column; gap: 8px; box-shadow: var(--shadow); }
+    .goal-empty h3, .goal-done-card h3 { margin: 0; font-size: 18px; }
+    .goal-empty p, .goal-done-card p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.7; }
+    .goal-done-amount { font-size: 28px; font-weight: 900; color: var(--accent-dark); }
+    .month-switch { display: flex; justify-content: space-between; align-items: center; padding: 0 4px; }
+    .month-arrow { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--border); background: #fff; color: var(--accent-dark); font-size: 22px; line-height: 1; cursor: pointer; }
+    .month-arrow:disabled { opacity: 0.3; cursor: default; }
+    .month-center { display: flex; align-items: center; gap: 8px; }
+    .month-title { font-size: 19px; font-weight: 800; }
+    .month-badge { font-size: 10px; padding: 2px 6px; border-radius: 999px; background: #d1fae5; color: #047857; font-weight: 700; }
+    .month-now { border: 0; background: transparent; color: var(--accent-dark); font-size: 11px; cursor: pointer; text-decoration: underline; }
+    .compare-line { display: flex; justify-content: space-between; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; flex-wrap: wrap; }
+    .compare-line b { color: #047857; font-weight: 700; }
+    .compare-line .down { color: var(--warm); }
+    .compare-line .pct { color: #047857; font-weight: 800; }
+    .compare-line .pct.down { color: var(--warm); }
+    .trend-card { padding: 13px 12px 10px; }
+    .trend-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+    .trend-head h3 { margin: 0; font-size: 13px; }
+    .trend-head span { font-size: 10px; color: var(--muted); }
+    .trend-chart { position: relative; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2px; margin-top: 9px; }
+    .trend-chart:after { content: ""; position: absolute; left: 0; right: 0; top: 58px; border-top: 1px dashed #cde5d8; pointer-events: none; }
+    .trend-col { display: grid; grid-template-rows: 58px 26px 18px; justify-items: stretch; min-width: 0; }
+    .trend-top, .trend-bottom { position: relative; width: 100%; height: 100%; }
+    .trend-bar { position: absolute; display: block; left: 50%; transform: translateX(-50%); width: 21px; background: linear-gradient(180deg, #34d399, #90e2bd); border-radius: 5px 5px 2px 2px; bottom: 0; }
+    .trend-bar.neg { background: linear-gradient(180deg, #fdba74, #fed7aa); border-radius: 2px 2px 5px 5px; top: 0; bottom: auto; }
+    .trend-val { position: absolute; left: 50%; transform: translateX(-50%); font-size: 9px; color: #047857; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .trend-val.neg { color: var(--warm); }
+    .trend-val.zero { bottom: 3px; color: var(--muted); }
+    .trend-month { align-self: end; text-align: center; font-size: 10px; color: var(--muted); }
+    .day-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 4px; }
+    .day-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 3px 4px 0; color: var(--muted); font-size: 12px; font-weight: 700; }
+    .day-head b { color: var(--text); font-weight: 800; }
+    .day-head .neg { color: var(--warm); }
+    .overlay { display: none; position: fixed; inset: 0; z-index: 60; background: rgba(15, 23, 42, 0.45); }
+    .overlay.show { display: flex; }
+    .overlay.sheet-overlay { align-items: flex-end; justify-content: center; top: var(--vvtop, 0px); bottom: auto; height: var(--vvh, 100dvh); }
+    .overlay.modal-overlay { align-items: center; justify-content: center; padding: calc(14px + env(safe-area-inset-top, 0px)) calc(14px + env(safe-area-inset-right, 0px)) calc(14px + env(safe-area-inset-bottom, 0px)) calc(14px + env(safe-area-inset-left, 0px)); overflow-y: auto; }
+    .sheet { width: min(560px, 100%); max-height: calc(var(--vvh, 100dvh) - 12px); overflow-y: auto; background: #fff; border-radius: 26px 26px 0 0; padding: 7px 16px calc(16px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -12px 40px rgba(15, 23, 42, 0.18); display: flex; flex-direction: column; gap: 11px; }
+    .sheet-handle { width: 38px; height: 4px; border-radius: 99px; background: #d7e6dd; margin: 0 auto 2px; flex-shrink: 0; }
+    .sheet-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .sheet-head h3 { margin: 0; font-size: 19px; }
+    .sheet-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .close-x { width: 32px; height: 32px; border-radius: 50%; border: 0; background: #eff8f3; color: #527064; font-size: 20px; line-height: 1; cursor: pointer; flex-shrink: 0; }
+    .field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 700; color: var(--muted); flex: 1; min-width: 0; }
+    .field input { color: var(--text); font-weight: 500; }
+    .field-row { display: flex; gap: 8px; }
+    .field-row .field { width: 50%; }
+    .sheet .btn-primary { width: 100%; }
+    .center-hint { text-align: center; font-size: 11px; color: var(--muted); line-height: 1.5; }
+    .link-danger { border: 0; background: transparent; color: #b91c1c; font-size: 12px; font-weight: 700; text-align: left; padding: 4px 0; cursor: pointer; }
+    .dialog { width: min(440px, 100%); max-height: 90dvh; overflow-y: auto; background: #fff; border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 11px; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.22); }
+    .dialog h3 { margin: 0; font-size: 18px; }
+    .dialog textarea { width: 100%; height: 110px; resize: vertical; border-radius: 10px; border: 1px solid var(--border); padding: 8px; font-size: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background: #f9fefb; outline: none; }
+    .backup-dialog { width: min(470px, 100%); }
+    .dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .soft-card { background: #f9fefb; border: 1px solid var(--border); border-radius: 13px; padding: 10px; display: flex; flex-direction: column; gap: 6px; }
+    .block-title { font-size: 14px; font-weight: 800; }
+    .small { font-size: 11.5px; line-height: 1.55; color: var(--muted); }
+    .btn-row { display: flex; gap: 7px; justify-content: flex-end; flex-wrap: wrap; }
+    .btn-small { border: 1px solid var(--border); border-radius: 10px; padding: 7px 11px; background: #fff; font-size: 12px; cursor: pointer; font-weight: 600; }
+    .btn-small.ok { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-small.danger { color: #b91c1c; border-color: #fecaca; }
+    .snapshot-item { border: 1px solid var(--border); border-radius: 12px; padding: 8px 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #fff; margin-bottom: 6px; }
+    .snapshot-main { min-width: 0; }
+    .snapshot-title { font-size: 12.5px; font-weight: 700; }
+    .snapshot-title .mini-badge { font-size: 10px; color: #047857; background: #d1fae5; border-radius: 999px; padding: 1px 5px; margin-left: 4px; }
+    .import-preview { border-radius: 12px; padding: 9px 10px; font-size: 12px; line-height: 1.6; background: #effaf4; border: 1px solid #a7f3d0; color: #065f46; }
+    .import-preview.error { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
+    .preview-stats { display: flex; gap: 6px; flex-wrap: wrap; margin: 5px 0; }
+    .preview-stat { background: rgba(255,255,255,0.75); border-radius: 8px; padding: 3px 7px; font-weight: 700; }
+    .option-grid { display: flex; flex-direction: column; gap: 6px; }
+    .option-card { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 7px; border: 1px solid var(--border); border-radius: 12px; padding: 8px 10px; font-size: 12px; font-weight: 700; background: #fff; cursor: pointer; }
+    .option-card:has(input:checked) { border-color: var(--accent); background: #f0fdf4; }
+    .option-card input { accent-color: var(--accent-dark); margin: 0; }
+    .option-card small { flex-basis: 100%; font-weight: 400; color: var(--muted); font-size: 10.5px; }
+    .option-card .opt-right { margin-left: auto; font-size: 11px; color: var(--muted); font-weight: 500; }
+    .option-card .opt-right b { color: var(--text); }
+    .start-time-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11.5px; color: var(--muted); font-weight: 700; }
+    .start-time-row input { width: 190px; font-size: 12px; padding: 5px 8px; min-height: 34px; }
+    .section-note { font-size: 11px; color: var(--muted); line-height: 1.6; }
+    .goal-form-title { margin: 0; font-size: 18px; }
+    .toast { position: fixed; left: 50%; bottom: calc(66px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 100; max-width: calc(100vw - 28px); border-radius: 13px; background: rgba(15, 40, 30, 0.94); color: #fff; padding: 10px 13px; font-size: 13px; display: flex; align-items: center; gap: 12px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25); }
+    .toast button { border: 0; background: transparent; color: #6ee7b7; font-weight: 800; font-size: 13px; cursor: pointer; padding: 2px 0; white-space: nowrap; }
+    .toast-main { min-width: 0; line-height: 1.45; }
+    .toast { --toast-y: 0px; }
+    .overlay .toast { z-index: 110; }
+    .backup-list { display: flex; flex-direction: column; gap: 2px; }
+    .history-item { border: 1px solid var(--border); border-radius: 12px; padding: 9px 11px; display: flex; flex-direction: column; gap: 3px; }
+    .history-item b { font-size: 14px; }
+    .history-item span { color: var(--muted); font-size: 11.5px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+    @media (min-width: 680px) {
+      .sheet { border-radius: 26px; margin-bottom: 10px; }
+      .overlay.sheet-overlay { align-items: center; padding: 12px; }
     }
-    .item {
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 11px 13px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
+    @media (max-width: 380px) {
+      .hero-amt { font-size: 31px; }
+      .goal-ring { width: 94px; height: 94px; flex-basis: 94px; }
+      .goal-ring-inner { width: 74px; height: 74px; }
+      .goal-ring-inner b { font-size: 23px; }
+      .goal-achieved { font-size: 23px; }
+      .save-btn, .fail-btn { padding: 0 8px; font-size: 13px; }
     }
-    .item-main { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; }
-    .item-title { font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    .tag {
-      font-size: 11px;
-      font-weight: 600;
-      padding: 2px 7px;
-      border-radius: 999px;
-      background: #ecfdf5;
-      color: #047857;
-      border: 1px solid #a7f3d0;
-    }
-    .item-meta { font-size: 12px; color: var(--muted); }
-    .del-btn {
-      padding: 6px 9px;
-      border-radius: 10px;
-      border: 1px solid rgba(220, 38, 38, 0.2);
-      background: #fff;
-      color: #dc2626;
-      font-size: 13px;
-      cursor: pointer;
-    }
-    .empty {
-      text-align: center;
-      padding: 28px 16px;
-      color: var(--muted);
-      font-size: 13px;
-      background: rgba(255, 255, 255, 0.72);
-      border: 1px dashed var(--border);
-      border-radius: 14px;
-      line-height: 1.7;
-    }
-    .modal {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.45);
-      z-index: 50;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-    .modal.show { display: flex; }
-    .dialog {
-      width: min(440px, 100%);
-      background: #fff;
-      border-radius: 16px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.22);
-    }
-    .dialog h3 { margin: 0; font-size: 16px; }
-    .dialog textarea {
-      width: 100%;
-      height: 130px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      padding: 8px;
-      font-size: 12px;
-      font-family: monospace;
-    }
-    .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
-    .btn2 {
-      padding: 7px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: #fff;
-      font-size: 13px;
-      cursor: pointer;
-    }
-    .btn2.ok { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 600; }
   </style>
 </head>
 <body>
   <header>
-    <div class="brand" id="renameBtn" title="点击修改账本名称">
-      <div class="brand-title">🧋 <span id="appTitle">今日省钱</span> <span style="font-size:12px;opacity:0.8">✎</span></div>
-      <div class="brand-sub">忍住没买 = 精神消费 + 钱还在兜里</div>
-    </div>
+    <button type="button" class="brand" id="renameBtn" title="点击修改账本名称" aria-label="修改账本名称">
+      <span class="brand-title">🧋 <span id="appTitle">今日省钱</span> <span class="brand-edit">✎</span></span>
+      <span class="brand-sub">忍住没买 = 精神消费 + 钱还在兜里</span>
+    </button>
     <div class="head-actions">
       <button type="button" class="hbtn" id="backupBtn">备份</button>
     </div>
   </header>
 
-  <main>
-    <section class="hero">
-      <div class="hero-top">
-        <span class="hero-label" id="monthLabel">本月已省</span>
-        <div class="stats-row">
-          <span class="stat-pill" id="todayPill">今日 ¥0</span>
-          <span class="stat-pill" id="totalPill">累计 ¥0（0 笔）</span>
+  <main id="main">
+    <section class="view" id="viewHome" aria-label="记账">
+      <section class="hero" id="homeHero">
+        <div class="hero-top">
+          <span class="hero-label">今日净省</span>
+          <span class="stat-pill" id="todayCount">0 省下 · 0 没忍住</span>
         </div>
-      </div>
-      <div class="hero-amt" id="monthAmt">¥0</div>
-      <div class="hero-hint" id="funHint">记下第一笔「忍住没买」，精神奶茶立刻免费续杯~</div>
+        <div class="hero-amt" id="todayNet">¥0.00</div>
+        <div class="net-breakdown">
+          <span class="net-pill saved" id="todaySaved">省下 ¥0.00</span>
+          <span class="net-pill failed" id="todayFailed">没忍住 ¥0.00</span>
+        </div>
+        <div class="hero-hint" id="funHint">记下第一笔「忍住没买」，精神奶茶立刻免费续杯～</div>
+      </section>
+
+      <button type="button" class="goal-mini goal-mini-empty" id="homeGoalMini">🎯 <span>还没设目标，点这里设一个</span> <b>›</b></button>
+
+      <section class="card">
+        <input type="text" id="quickInput" placeholder="一句话记：如 蜜雪冰城奶茶 8块" autocomplete="off" autocapitalize="off" spellcheck="false" />
+        <div class="note-row">
+          <input type="text" id="noteInput" placeholder="备注（可选：当喝过了 / 忍住没点）" autocomplete="off" autocapitalize="off" spellcheck="false" />
+          <button type="button" class="save-btn" id="saveBtn">✅ 省下了</button>
+          <button type="button" class="fail-btn" id="failBtn">− 没忍住</button>
+        </div>
+        <div class="chips" id="chips">
+          <button type="button" class="chip" data-raw="蜜雪冰城奶茶 8块">🧋 蜜雪 ¥8</button>
+          <button type="button" class="chip" data-raw="瑞幸热咖啡 9.9元">☕ 瑞幸 ¥9.9</button>
+          <button type="button" class="chip" data-raw="精品奶茶 16块">🥤 奶茶 ¥16</button>
+          <button type="button" class="chip" data-raw="夜宵外卖 25元">🛵 外卖 ¥25</button>
+          <button type="button" class="chip" data-raw="剁手冲动消费 50元">🛍️ 剁手 ¥50</button>
+        </div>
+      </section>
+
+      <div class="list-head"><span>今天的记录</span><span id="todayListCount">0 笔</span></div>
+      <div id="homeList"></div>
+      <div class="center-hint" id="dayEnd">记下来就好，明天接着来 💪</div>
     </section>
 
-    <section class="card">
-      <div class="input-row">
-        <input type="text" id="quickInput" placeholder="一句话记：如 蜜雪冰城奶茶 8块" />
-      </div>
-      <div class="note-row">
-        <input type="text" id="noteInput" placeholder="备注（可选：当喝过了 / 忍住没点）" />
-        <button type="button" class="save-btn" id="saveBtn">✅ 省下了</button>
-      </div>
-      <div class="chips" id="chips">
-        <button type="button" class="chip" data-raw="蜜雪冰城奶茶 8块">🧋 蜜雪 ¥8</button>
-        <button type="button" class="chip" data-raw="瑞幸热咖啡 9.9元">☕ 瑞幸 ¥9.9</button>
-        <button type="button" class="chip" data-raw="精品奶茶 16块">🥤 奶茶 ¥16</button>
-        <button type="button" class="chip" data-raw="夜宵外卖 25元">🛵 外卖 ¥25</button>
-        <button type="button" class="chip" data-raw="剁手冲动消费 50元">🛍️ 剁手 ¥50</button>
-      </div>
+    <section class="view" id="viewGoal" aria-label="目标" hidden>
+      <div class="page-head"><h2>我的目标</h2><span>一次只专注一个目标</span></div>
+      <div id="goalBody"></div>
     </section>
 
-    <section id="listWrap"></section>
+    <section class="view" id="viewReview" aria-label="回顾" hidden>
+      <div id="reviewBody"></div>
+    </section>
   </main>
 
-  <div class="modal" id="backupModal">
-    <div class="dialog">
-      <h3>📦 本地数据备份 / 导入</h3>
-      <div style="font-size:12px;color:var(--muted)">纯单机保存在你的手机里，复制这段 JSON 可备份，或粘贴历史 JSON 导入恢复：</div>
-      <textarea id="backupArea"></textarea>
-      <div class="dialog-actions">
-        <button type="button" class="btn2" id="closeBackupBtn">关闭</button>
-        <button type="button" class="btn2" id="copyBackupBtn">📋 复制备份</button>
-        <button type="button" class="btn2 ok" id="importBackupBtn">📥 导入覆盖</button>
-      </div>
-    </div>
+  <nav class="tabbar" role="tablist" aria-label="主要页面">
+    <button type="button" class="tab active" data-tab="home" role="tab" aria-selected="true">
+      <span class="tab-ico"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span>
+      <span>记账</span>
+    </button>
+    <button type="button" class="tab" data-tab="goal" role="tab" aria-selected="false">
+      <span class="tab-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></span>
+      <span>目标</span>
+    </button>
+    <button type="button" class="tab" data-tab="review" role="tab" aria-selected="false">
+      <span class="tab-ico"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span>
+      <span>回顾</span>
+    </button>
+  </nav>
+
+  <div class="overlay sheet-overlay" id="editOverlay" aria-hidden="true"></div>
+  <div class="overlay sheet-overlay" id="goalOverlay" aria-hidden="true"></div>
+  <div class="overlay modal-overlay" id="backupOverlay" aria-hidden="true"></div>
+  <div class="overlay modal-overlay" id="goalHistoryOverlay" aria-hidden="true"></div>
+  <div class="overlay modal-overlay" id="renameOverlay" aria-hidden="true"></div>
+
+  <div class="toast" id="undoToast" hidden role="status" aria-live="polite">
+    <span class="toast-main" id="undoToastText"></span>
+    <button type="button" id="undoBtn">撤销</button>
+  </div>
+  <div class="toast" id="toast" hidden role="status" aria-live="polite">
+    <span class="toast-main" id="toastText"></span>
+    <button type="button" id="toastAction" hidden></button>
   </div>
 
   <script>
+    "use strict";
+
     const LS_KEY = "guian_save_today_v1";
+    const STORE_VERSION = 2;
+    const $ = (id) => document.getElementById(id);
 
     function round2(n) {
       return Math.round((Number(n) + Number.EPSILON) * 100) / 100;
     }
-    function fmtMoney(n) {
-      return "¥" + round2(n).toFixed(2).replace(/\.00$/, "");
+    function centsOf(amount) {
+      return Math.round(Number(amount) * 100);
     }
+    function fmtMoney(cents) {
+      const c = Math.round(Number(cents) || 0);
+      return (c < 0 ? "−" : "") + "¥" + (Math.abs(c) / 100).toFixed(2);
+    }
+    function fmtSigned(cents, plus) {
+      if (cents > 0 && plus) return "+" + fmtMoney(cents);
+      return fmtMoney(cents);
+    }
+    function fmtCompact(cents) {
+      const c = Math.round(Number(cents) || 0);
+      const value = (Math.abs(c) / 100).toFixed(2).replace(/\.00$/, "");
+      return (c < 0 ? "−" : c > 0 ? "+" : "") + "¥" + value;
+    }
+    function fmtValue(cents) {
+      const v = Math.round(Number(cents) || 0) / 100;
+      return (v < 0 ? "−" : "") + Math.abs(v).toFixed(1).replace(/\.0$/, "");
+    }
+    function pad2(n) { return String(n).padStart(2, "0"); }
     function localDateStr(d = new Date()) {
-      const y = d.getFullYear();
-      const m = String(d.getMonth() + 1).padStart(2, "0");
-      const day = String(d.getDate()).padStart(2, "0");
-      return `${y}-${m}-${day}`;
+      return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
     }
     function fmtTime(iso) {
       try {
-        return new Date(iso).toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit", hour12: false });
-      } catch {
-        return "";
-      }
+        const d = new Date(iso);
+        return pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+      } catch { return ""; }
     }
-    function esc(s) {
-      return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
+    function fmtStart(iso) {
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return "";
+      return localDateStr(d) + " " + pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+    }
+    function fmtWhen(iso) {
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return "";
+      const now = new Date();
+      const day = localDateStr(d);
+      const today = localDateStr(now);
+      const y = new Date(now); y.setDate(now.getDate() - 1);
+      const prefix = day === today ? "今天 " : day === localDateStr(y) ? "昨天 " : (d.getMonth() + 1) + "月" + d.getDate() + "日 ";
+      return prefix + pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+    }
+    function weekdayCN(dayKey) {
+      const d = new Date(dayKey + "T12:00:00");
+      return "星期" + "日一二三四五六".charAt(d.getDay());
+    }
+    function monthCN(dayKey) {
+      const m = Number(dayKey.slice(5, 7)), d = Number(dayKey.slice(8, 10));
+      return m + "月" + d + "日";
+    }
+    function shiftMonth(mk, delta) {
+      const parts = String(mk).split("-").map(Number);
+      const d = new Date(parts[0], parts[1] - 1 + delta, 1);
+      return d.getFullYear() + "-" + pad2(d.getMonth() + 1);
+    }
+    function monthTitle(mk) {
+      return mk.slice(0, 4) + "年" + Number(mk.slice(5, 7)) + "月";
+    }
+    function currentMonthKey() { return localDateStr().slice(0, 7); }
+    const ESC_MAP = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+    function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ESC_MAP[c]); }
+    function newId(prefix) {
+      return prefix + "-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 7);
+    }
+    function pickEmoji(name) {
+      const n = String(name || "");
+      if (/奶茶|蜜雪|咖啡|瑞幸|拿铁|饮料/.test(n)) return "🧋";
+      if (/外卖|夜宵|饭|餐|火锅|烧烤/.test(n)) return "🍱";
+      if (/衣|鞋|包|化妆品|口红/.test(n)) return "👕";
+      if (/游戏|Switch|switch|手柄|数码|耳机|相机/.test(n)) return "🎮";
+      if (/零食|蛋糕|甜|冰淇淋/.test(n)) return "🍰";
+      return "🪙";
+    }
+
+    function coerceEntry(e) {
+      if (!e || typeof e !== "object") return null;
+      const amount = Number(e.amount);
+      if (!Number.isFinite(amount) || amount <= 0) return null;
+      let ts = Date.parse(e.ts);
+      if (!Number.isFinite(ts) && /^\d{4}-\d{2}-\d{2}$/.test(String(e.dayKey || ""))) ts = Date.parse(e.dayKey + "T12:00:00");
+      if (!Number.isFinite(ts)) return null;
+      const dayKey = /^\d{4}-\d{2}-\d{2}$/.test(String(e.dayKey || "")) ? e.dayKey : localDateStr(new Date(ts));
+      return {
+        id: typeof e.id === "string" && e.id ? e.id : newId("sav"),
+        name: (typeof e.name === "string" ? e.name.trim() : "").slice(0, 60) || "未命名记录",
+        amount: round2(amount),
+        type: e.type === "failed" ? "failed" : "saved",
+        note: typeof e.note === "string" ? e.note.slice(0, 140) : "",
+        dayKey,
+        ts: new Date(ts).toISOString(),
+      };
+    }
+
+    function coerceGoal(g) {
+      if (!g || typeof g !== "object") return null;
+      const target = Number(g.targetAmount);
+      if (!Number.isFinite(target) || target <= 0) return null;
+      const started = Date.parse(g.startedAt);
+      if (!Number.isFinite(started)) return null;
+      const status = g.status === "completed" ? "completed" : "active";
+      const startAmount = Number.isFinite(Number(g.startAmount)) ? Number(g.startAmount) : 0;
+      const goal = {
+        id: typeof g.id === "string" && g.id ? g.id : newId("goal"),
+        name: String(g.name || "").trim().slice(0, 60) || "我的目标",
+        targetAmount: round2(target),
+        startAmount: round2(startAmount),
+        startedAt: new Date(started).toISOString(),
+        status,
+      };
+      if (status === "completed") {
+        if (g.completedAt && Number.isFinite(Date.parse(g.completedAt))) goal.completedAt = new Date(Date.parse(g.completedAt)).toISOString();
+        if (Number.isFinite(Number(g.achievedAmount))) goal.achievedAmount = round2(Number(g.achievedAmount));
+        if (Number.isFinite(Number(g.surplus))) goal.surplus = round2(Number(g.surplus));
+        goal.surplusUsed = !!g.surplusUsed;
+      }
+      return goal;
+    }
+
+    function cloneState(st) {
+      return JSON.parse(JSON.stringify({ title: st.title, entries: st.entries, goals: st.goals }));
+    }
+    function coerceSnapshot(s) {
+      if (!s || typeof s !== "object" || !s.state) return null;
+      const st = s.state;
+      if (!Array.isArray(st.entries)) return null;
+      return {
+        id: typeof s.id === "string" && s.id ? s.id : newId("snap"),
+        at: Number.isFinite(Date.parse(s.at)) ? new Date(Date.parse(s.at)).toISOString() : new Date().toISOString(),
+        reason: String(s.reason || "自动快照").slice(0, 20),
+        state: {
+          title: typeof st.title === "string" && st.title.trim() ? st.title.trim().slice(0, 20) : "今日省钱",
+          entries: st.entries.map(coerceEntry).filter(Boolean),
+          goals: Array.isArray(st.goals) ? st.goals.map(coerceGoal).filter(Boolean) : [],
+        },
+      };
+    }
+
+    function normalizeLoadedStore(p) {
+      if (!p || typeof p !== "object") return null;
+      if (!Array.isArray(p.entries)) return null;
+      return {
+        version: STORE_VERSION,
+        title: typeof p.title === "string" && p.title.trim() ? p.title.trim().slice(0, 20) : "今日省钱",
+        entries: p.entries.map(coerceEntry).filter(Boolean),
+        goals: Array.isArray(p.goals) ? p.goals.map(coerceGoal).filter(Boolean) : [],
+        snapshots: Array.isArray(p.snapshots) ? p.snapshots.map(coerceSnapshot).filter(Boolean).slice(0, 3) : [],
+      };
     }
 
     function loadStore() {
-      let raw = "";
+      let nativeRaw = "", localRaw = "";
       try {
-        if (window.SaveBridge && typeof window.SaveBridge.loadData === "function") {
-          raw = window.SaveBridge.loadData() || "";
-        }
+        if (window.SaveBridge && typeof window.SaveBridge.loadData === "function") nativeRaw = window.SaveBridge.loadData() || "";
       } catch {}
-      if (!raw) {
-        try { raw = localStorage.getItem(LS_KEY) || ""; } catch {}
-      }
-      if (raw) {
+      try { localRaw = localStorage.getItem(LS_KEY) || ""; } catch {}
+      for (const raw of [nativeRaw, localRaw]) {
+        if (!raw) continue;
         try {
           const p = JSON.parse(raw);
-          return {
-            version: 1,
-            title: typeof p.title === "string" && p.title.trim() ? p.title.trim() : "今日省钱",
-            entries: Array.isArray(p.entries) ? p.entries : [],
-          };
+          const normalized = normalizeLoadedStore(p);
+          if (normalized) return normalized;
         } catch {}
       }
-      return { version: 1, title: "今日省钱", entries: [] };
+      return { version: STORE_VERSION, title: "今日省钱", entries: [], goals: [], snapshots: [] };
     }
 
-    function saveStore(data) {
-      const json = JSON.stringify(data);
-      try {
-        if (window.SaveBridge && typeof window.SaveBridge.saveData === "function") {
-          window.SaveBridge.saveData(json);
+    let store = loadStore();
+    let currentTab = "home";
+    let viewMonth = currentMonthKey();
+    let editingId = null;
+    let goalDialog = null;
+    let pendingImport = null;
+
+    function saveStore() {
+      const json = JSON.stringify(store);
+      let nativeCalled = false;
+      let nativeOk = false;
+      if (window.SaveBridge && typeof window.SaveBridge.saveData === "function") {
+        nativeCalled = true;
+        try {
+          nativeOk = window.SaveBridge.saveData(json) !== false;
+        } catch {
+          nativeOk = false;
         }
-      } catch {}
-      try { localStorage.setItem(LS_KEY, json); } catch {}
+      }
+      let localOk = false;
+      try {
+        localStorage.setItem(LS_KEY, json);
+        localOk = true;
+      } catch {
+        localOk = false;
+      }
+      if ((nativeCalled && !nativeOk) || (!nativeCalled && !localOk)) {
+        showToast("⚠️ 本地保存失败，请检查存储空间并及时复制备份", { ms: 4200 });
+        return false;
+      }
+      return true;
     }
 
-    function notify(msg) {
-      try {
-        if (window.SaveBridge && typeof window.SaveBridge.toast === "function") {
-          window.SaveBridge.toast(msg);
-          return;
-        }
-      } catch {}
-      alert(msg);
+    let toastTimer = 0, toastActionHandler = null;
+    function hideToast() {
+      clearTimeout(toastTimer);
+      toastTimer = 0;
+      toastActionHandler = null;
+      const el = $("toast");
+      if (el) el.hidden = true;
+    }
+    function showToast(msg, opts) {
+      opts = opts || {};
+      hideToast();
+      $("toastText").textContent = msg;
+      const btn = $("toastAction");
+      if (opts.actionLabel) {
+        btn.hidden = false;
+        btn.textContent = opts.actionLabel;
+        toastActionHandler = typeof opts.onAction === "function" ? opts.onAction : null;
+      } else {
+        btn.hidden = true;
+        btn.textContent = "";
+      }
+      $("toast").hidden = false;
+      toastTimer = setTimeout(hideToast, opts.ms || 2400);
+    }
+    function notify(msg) { showToast(msg); }
+
+    function eCents(e) {
+      const c = centsOf(e.amount);
+      return e.type === "failed" ? -c : c;
+    }
+    function sumCents(entries) {
+      return entries.reduce((sum, e) => sum + eCents(e), 0);
+    }
+    function splitTotals(entries) {
+      let saved = 0, failed = 0;
+      for (const e of entries) {
+        const c = centsOf(e.amount);
+        if (e.type === "failed") failed += c; else saved += c;
+      }
+      return { savedCents: saved, failedCents: failed, netCents: saved - failed };
     }
 
     function parseSavingsInput(rawText) {
       const raw = String(rawText || "").trim();
       if (!raw) return { ok: false, error: "请输入省下的东西和金额，例如：蜜雪冰城奶茶 8块" };
-
-      const unitRe = /(?:[¥￥]\s*(\d+(?:\.\d{1,2})?))|(?:(\d+(?:\.\d{1,2})?)\s*(?:块钱|元钱|块|元|rmb|RMB))/;
-      let m = unitRe.exec(raw);
-      if (!m) m = /(?:^|\s)(\d+(?:\.\d{1,2})?)(?:\s|$)/.exec(raw);
-      if (!m) {
-        const allNums = [...raw.matchAll(/(\d+(?:\.\d{1,2})?)/g)];
-        if (!allNums.length) return { ok: false, error: "没识别到金额数字，试试「蜜雪冰城奶茶 8块」" };
-        m = allNums[allNums.length - 1];
+      const num = "(\\d+(?:\\.\\d+)?)";
+      const patterns = [
+        new RegExp("[¥￥]\\s*" + num, "g"),
+        new RegExp(num + "\\s*(?:块钱|元钱|块|元|rmb)", "gi"),
+        new RegExp("(?:^|[\\s,，:：])" + num + "(?=$|[\\s,，。.!！?？])", "g"),
+        new RegExp("[^\\d.\\s]" + num + "$", "g"),
+      ];
+      let hit = null;
+      for (const re of patterns) {
+        let m;
+        while ((m = re.exec(raw)) !== null) {
+          const number = m[1];
+          const start = m.index + m[0].lastIndexOf(number);
+          hit = { number, start, end: start + number.length };
+          break;
+        }
+        if (hit) break;
       }
-      const amountStr = m[1] || m[2] || m[0];
-      const amount = round2(Number(amountStr));
-      if (!Number.isFinite(amount) || amount <= 0) return { ok: false, error: "金额必须大于 0" };
-
-      const before = raw.slice(0, m.index).trim();
-      const after = raw.slice(m.index + m[0].length).trim();
+      if (!hit) return { ok: false, error: "没识别到金额数字，试试「蜜雪冰城奶茶 8块」" };
+      if (hit.number.includes(".") && hit.number.split(".")[1].length > 2) {
+        return { ok: false, error: "金额最多保留两位小数，例如 8.50 元" };
+      }
+      const amountCents = Math.round(Number(hit.number) * 100);
+      if (!Number.isFinite(amountCents) || amountCents <= 0) return { ok: false, error: "金额必须大于 0" };
+      if (amountCents > 99999999999) return { ok: false, error: "金额太大啦" };
+      let before = raw.slice(0, hit.start).trim();
+      let after = raw.slice(hit.end).trim();
+      after = after.replace(/^(?:块钱|元钱|块|元|rmb)\s*/i, "").trim();
+      before = before.replace(/[，,：:\-—]+$/g, "").trim();
+      after = after.replace(/^[，,：:\-—]+/g, "").trim();
       let name = before;
       let note = after;
       if (!name && after) {
@@ -388,189 +659,817 @@
         name = parts[0];
         note = parts.slice(1).join(" ");
       }
-      name = name.replace(/[，,：:\-—]+$/g, "").trim();
-      note = note.replace(/^[，,：:\-—]+/g, "").trim();
       if (!name) name = "忍住没买的小开支";
-      return { ok: true, name: name.slice(0, 60), amount, note: note.slice(0, 140) };
+      return { ok: true, name: name.slice(0, 60), amount: amountCents / 100, note: note.slice(0, 140) };
     }
 
-    function buildFunHint(monthTotal) {
-      if (monthTotal <= 0) return "记下第一笔「忍住没买」，精神奶茶立刻免费续杯~";
-      if (monthTotal >= 200) return `这个月省下来的钱，够舒舒服服吃 ${Math.floor(monthTotal / 100)} 顿火锅啦 🍲`;
-      if (monthTotal >= 60) return `这个月省下来的钱，够买 ${Math.floor(monthTotal / 20)} 份加鸡腿豪华套餐 🍗`;
-      if (monthTotal >= 8) return `这个月省下来的钱，等于免费喝了 ${Math.floor(monthTotal / 8)} 杯精神蜜雪冰城 🧋`;
-      return `离第一杯精神奶茶（¥8）只差 ${fmtMoney(8 - monthTotal)} 啦 ✨`;
+    function buildFunHint(monthNetCents) {
+      if (monthNetCents <= 0) return "记下第一笔「忍住没买」，精神奶茶立刻免费续杯～";
+      const amount = monthNetCents / 100;
+      if (amount >= 200) return `这个月净省下来的钱，够舒舒服服吃 ${Math.floor(amount / 100)} 顿火锅啦 🍲`;
+      if (amount >= 60) return `这个月净省下来的钱，够买 ${Math.floor(amount / 20)} 份加鸡腿豪华套餐 🍗`;
+      if (amount >= 8) return `这个月净省下来的钱，等于免费喝了 ${Math.floor(amount / 8)} 杯精神蜜雪冰城 🧋`;
+      return `离第一杯精神奶茶（¥8）还差 ${fmtMoney(800 - monthNetCents)} 啦 ✨`;
     }
 
-    let store = loadStore();
+    function recordHTML(e) {
+      const fail = e.type === "failed";
+      const c = centsOf(e.amount);
+      const amountText = (fail ? "−" : "+") + fmtMoney(c).replace("¥", "¥");
+      const meta = [e.note, fmtTime(e.ts)].filter(Boolean).join(" · ");
+      const emoji = fail ? "😅" : pickEmoji(e.name);
+      return `<article class="record ${fail ? "fail" : ""}" data-id="${esc(e.id)}">
+        <div class="record-icon">${emoji}</div>
+        <div class="record-main">
+          <div class="record-line"><span class="type-tag ${fail ? "fail" : ""}">${fail ? "没忍住" : "省下了"}</span><span class="record-name">${esc(e.name)}</span></div>
+          <div class="record-meta">${esc(meta || "今天")}</div>
+        </div>
+        <div class="record-amt">${amountText}</div>
+        <button type="button" class="icon-btn" data-action="edit-entry" data-id="${esc(e.id)}" aria-label="编辑 ${esc(e.name)}">✎</button>
+      </article>`;
+    }
 
-    function render() {
-      document.getElementById("appTitle").textContent = store.title || "今日省钱";
-      const todayKey = localDateStr();
-      const curMonth = todayKey.slice(0, 7);
-
-      let monthTotal = 0;
-      let todayTotal = 0;
-      let totalSaved = 0;
-      const dayMap = new Map();
-
+    function activeGoal() {
+      return store.goals.find((g) => g.status === "active") || null;
+    }
+    function goalStats(goal) {
+      const targetCents = centsOf(goal.targetAmount);
+      const startCents = centsOf(goal.startAmount || 0);
+      const startMs = Date.parse(goal.startedAt);
+      let delta = 0;
       for (const e of store.entries) {
-        const amt = round2(e.amount);
-        const dk = e.dayKey || localDateStr(new Date(e.ts));
-        totalSaved = round2(totalSaved + amt);
-        if (dk.startsWith(curMonth)) monthTotal = round2(monthTotal + amt);
-        if (dk === todayKey) todayTotal = round2(todayTotal + amt);
-        if (!dayMap.has(dk)) dayMap.set(dk, { dayKey: dk, total: 0, entries: [] });
-        const b = dayMap.get(dk);
-        b.total = round2(b.total + amt);
-        b.entries.push(e);
+        if (Date.parse(e.ts) >= startMs) delta += eCents(e);
       }
+      const achievedCents = startCents + delta;
+      const remainingCents = targetCents - achievedCents;
+      const pct = achievedCents <= 0 ? 0 : Math.min(100, Math.floor((achievedCents * 100) / targetCents));
+      return { targetCents, startCents, achievedCents, remainingCents, pct, reached: achievedCents >= targetCents };
+    }
+    function netBeforeTs(tsMs) {
+      return sumCents(store.entries.filter((e) => Date.parse(e.ts) < tsMs));
+    }
+    function parseDateTimeLocal(value) {
+      const m = String(value || "").match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
+      if (!m) return null;
+      const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4]), Number(m[5]), 0, 0);
+      if (Number.isNaN(d.getTime()) || d.getMonth() !== Number(m[2]) - 1 || d.getDate() !== Number(m[3])) return null;
+      return d;
+    }
+    function datetimeLocalValue(d) {
+      return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()) + "T" + pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+    }
+    function parseEditDateTime(dateStr, timeStr) {
+      const dm = String(dateStr || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      const tm = String(timeStr || "").match(/^(\d{2}):(\d{2})$/);
+      if (!dm || !tm) return null;
+      const d = new Date(Number(dm[1]), Number(dm[2]) - 1, Number(dm[3]), Number(tm[1]), Number(tm[2]), 0, 0);
+      if (Number.isNaN(d.getTime()) || d.getMonth() !== Number(dm[2]) - 1 || d.getDate() !== Number(dm[3]) || Number(tm[1]) > 23 || Number(tm[2]) > 59) return null;
+      return d;
+    }
+    function parseAmountFromInput(value) {
+      const s = String(value || "").trim();
+      if (!/^\d+(?:\.\d{1,2})?$/.test(s)) return null;
+      const cents = Math.round(Number(s) * 100);
+      if (!Number.isFinite(cents) || cents <= 0 || cents > 99999999999) return null;
+      return cents;
+    }
 
-      document.getElementById("monthLabel").textContent = `${curMonth} 本月已省`;
-      document.getElementById("monthAmt").textContent = fmtMoney(monthTotal);
-      document.getElementById("todayPill").textContent = `今日 ${fmtMoney(todayTotal)}`;
-      document.getElementById("totalPill").textContent = `累计 ${fmtMoney(totalSaved)}（${store.entries.length} 笔）`;
-      document.getElementById("funHint").textContent = buildFunHint(monthTotal);
+    function renderHome() {
+      $("appTitle").textContent = store.title || "今日省钱";
+      const today = localDateStr();
+      const todays = store.entries.filter((e) => e.dayKey === today).sort((a, b) => Date.parse(b.ts) - Date.parse(a.ts));
+      const total = splitTotals(todays);
+      const savedCount = todays.filter((e) => e.type !== "failed").length;
+      const failedCount = todays.length - savedCount;
+      $("todayCount").textContent = `${savedCount} 省下 · ${failedCount} 没忍住`;
+      $("todayNet").textContent = fmtMoney(total.netCents);
+      $("homeHero").classList.toggle("neg", total.netCents < 0);
+      $("todaySaved").textContent = "省下 " + (total.savedCents > 0 ? fmtSigned(total.savedCents, true) : "¥0.00");
+      $("todayFailed").textContent = "没忍住 " + (total.failedCents > 0 ? fmtSigned(-total.failedCents) : "¥0.00");
+      $("todayListCount").textContent = `${todays.length} 笔`;
+      $("homeList").innerHTML = todays.length
+        ? `<div class="list-box">${todays.map(recordHTML).join("")}</div>`
+        : `<div class="empty">今天还没有记录呢～<br>忍住没买什么？在上面输入 <strong>蜜雪冰城奶茶 8块</strong>，<br>点「省下了」记一笔，或者点「没忍住」诚实记下来。</div>`;
+      $("dayEnd").textContent = todays.length ? "记下来就好，明天接着来 💪" : "今天的每一笔，都算数 ✨";
 
-      const wrap = document.getElementById("listWrap");
-      wrap.innerHTML = "";
-      if (!store.entries.length) {
-        wrap.innerHTML = `<div class="empty">还没有记录呢~<br>今天忍住没买什么？在上面输入 <strong>蜜雪冰城奶茶 8块</strong> 记一笔，<br>等于精神上已经喝到、钱包里钱还在！</div>`;
+      const monthKey = currentMonthKey();
+      const monthEntries = store.entries.filter((e) => e.dayKey.slice(0, 7) === monthKey);
+      $("funHint").textContent = buildFunHint(splitTotals(monthEntries).netCents);
+
+      const mini = $("homeGoalMini");
+      const g = activeGoal();
+      if (!g) {
+        mini.className = "goal-mini goal-mini-empty";
+        mini.innerHTML = `🎯 <span>还没设目标，点这里设一个</span> <b>›</b>`;
+      } else {
+        const st = goalStats(g);
+        mini.className = "goal-mini";
+        mini.innerHTML = `<div class="goal-mini-line"><span class="goal-mini-name">🎯 ${esc(g.name)}</span><span class="goal-mini-pct">${st.pct}% ›</span></div>
+          <div class="goal-mini-bar"><i style="width:${st.pct}%"></i></div>
+          <div class="goal-mini-foot"><span>已攒 ${fmtMoney(st.achievedCents)}</span><span>${st.reached ? "已攒够 🎉" : "还差 " + fmtMoney(st.remainingCents)}</span></div>`;
+      }
+    }
+
+    function completedGoals() {
+      return store.goals.filter((g) => g.status === "completed").sort((a, b) => Date.parse(b.completedAt || 0) - Date.parse(a.completedAt || 0));
+    }
+
+    function renderGoal() {
+      const host = $("goalBody");
+      const g = activeGoal();
+      const completed = completedGoals();
+      const hist = completed.length ? `<div class="goal-history-wrap"><button type="button" class="link-btn" data-action="goal-history">已完成 ${completed.length} 个目标 ›</button></div>` : "";
+
+      if (g) {
+        const st = goalStats(g);
+        const nowMonth = splitTotals(store.entries.filter((e) => e.dayKey.slice(0, 7) === currentMonthKey()));
+        const startNote = st.startCents !== 0 ? ` · 起算时已带入 ${fmtMoney(st.startCents)}` : "";
+        let callout;
+        if (st.achievedCents < 0) callout = `已攒 ${fmtMoney(st.achievedCents)}，还差 ${fmtMoney(st.remainingCents)}。别着急，慢慢补回来就好。`;
+        else if (st.reached) callout = st.remainingCents < 0 ? `🎉 已经攒够啦！确认完成后，多出的 ${fmtMoney(-st.remainingCents)} 可以自己选择要不要带到下一个目标。` : `🎉 刚刚好攒够啦！确认完成后，就可以开下一个目标。`;
+        else callout = `每存下一笔，都离它更近一点。还差 ${fmtMoney(st.remainingCents)}。`;
+        host.innerHTML = `<section class="goal-card ${st.reached ? "reached" : ""}">
+          <div class="goal-head"><span class="goal-label">🎯 当前目标</span><span class="goal-status">${st.reached ? "已攒够" : "进行中"}</span></div>
+          <h3 class="goal-name">${esc(g.name)}</h3>
+          <div class="goal-progress">
+            <div class="goal-ring" style="--pct:${st.pct}"><div class="goal-ring-inner"><b>${st.pct}%</b><span>已攒</span></div></div>
+            <div class="goal-nums"><div class="goal-quiet">已攒</div><div class="goal-achieved">${fmtMoney(st.achievedCents)}</div><div class="goal-target">目标 ${fmtMoney(st.targetCents)}</div><div class="goal-start">自 ${esc(fmtStart(g.startedAt))} 起算${esc(startNote)}</div><div class="goal-remaining">${st.reached ? (st.remainingCents < 0 ? "多出 " + fmtMoney(-st.remainingCents) : "刚好达成") : "还差 " + fmtMoney(st.remainingCents)}</div></div>
+          </div>
+          <div class="goal-formula">＋ 省下了自动加入 · − 没忍住自动扣除</div>
+          <div class="goal-month-stats"><div><span>本月净省</span><strong>${fmtMoney(nowMonth.netCents)}</strong></div><div><span>本月没忍住</span><strong class="${nowMonth.failedCents ? "warm" : ""}">${fmtMoney(-nowMonth.failedCents)}</strong></div></div>
+          <div class="goal-callout ${st.reached ? "reached" : ""}">${callout}</div>
+        </section>
+        <div class="goal-actions">${st.reached ? `<button type="button" class="btn-primary" data-action="complete-goal" data-id="${esc(g.id)}">✅ 完成目标 🎉</button>` : ""}<button type="button" class="btn-ghost" data-action="edit-goal" data-id="${esc(g.id)}">✎ 修改目标</button></div>
+        ${hist}`;
         return;
       }
 
-      const days = [...dayMap.values()].sort((a, b) => b.dayKey.localeCompare(a.dayKey));
-      for (const d of days) {
-        const dh = document.createElement("div");
-        dh.className = "day-head";
-        dh.innerHTML = `<span>📅 ${esc(d.dayKey === todayKey ? d.dayKey + "（今天）" : d.dayKey)}</span><span>当天省下 ${fmtMoney(d.total)}</span>`;
-        wrap.appendChild(dh);
-
-        const listBox = document.createElement("div");
-        listBox.style.display = "flex";
-        listBox.style.flexDirection = "column";
-        listBox.style.gap = "8px";
-        listBox.style.marginBottom = "8px";
-
-        const items = [...d.entries].sort((a, b) => String(b.ts).localeCompare(String(a.ts)));
-        for (const item of items) {
-          const card = document.createElement("div");
-          card.className = "item";
-
-          const main = document.createElement("div");
-          main.className = "item-main";
-          const tRow = document.createElement("div");
-          tRow.className = "item-title";
-          tRow.innerHTML = `<span class="tag">省下了</span><span>${esc(item.name)} · +${fmtMoney(item.amount)}</span>`;
-          const mRow = document.createElement("div");
-          mRow.className = "item-meta";
-          mRow.textContent = [item.note, fmtTime(item.ts)].filter(Boolean).join(" · ");
-          main.append(tRow, mRow);
-
-          const del = document.createElement("button");
-          del.type = "button";
-          del.className = "del-btn";
-          del.textContent = "删";
-          del.addEventListener("click", () => {
-            if (!confirm(`删掉「${item.name} (${fmtMoney(item.amount)})」这条记录？`)) return;
-            store.entries = store.entries.filter((x) => x.id !== item.id);
-            saveStore(store);
-            render();
-          });
-
-          card.append(main, del);
-          listBox.appendChild(card);
-        }
-        wrap.appendChild(listBox);
+      const latest = completed[0];
+      if (!latest) {
+        host.innerHTML = `<div class="goal-empty"><h3>还没有目标</h3><p>先定一个想买的东西吧。每次「省下了」会自动加入，每次「没忍住」会自动扣除，一起看还差多少。</p><button type="button" class="btn-primary" data-action="new-goal">🎯 设下第一个目标</button></div>${hist}`;
+        return;
       }
-    }
-
-    function submit() {
-      const q = document.getElementById("quickInput");
-      const n = document.getElementById("noteInput");
-      const parsed = parseSavingsInput(q.value);
-      if (!parsed.ok) return notify(parsed.error);
-      const now = new Date();
-      const note = n.value.trim() || parsed.note;
-      store.entries.unshift({
-        id: "sav-" + Date.now() + "-" + Math.random().toString(16).slice(2, 7),
-        name: parsed.name,
-        amount: parsed.amount,
-        note: note.slice(0, 140),
-        dayKey: localDateStr(now),
-        ts: now.toISOString(),
-      });
-      saveStore(store);
-      q.value = "";
-      n.value = "";
-      render();
-      notify(`✅ 已省下 ${fmtMoney(parsed.amount)}！`);
-    }
-
-    document.getElementById("saveBtn").addEventListener("click", submit);
-    document.getElementById("quickInput").addEventListener("keydown", (e) => {
-      if (e.key === "Enter") { e.preventDefault(); submit(); }
-    });
-    document.querySelectorAll(".chip").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const q = document.getElementById("quickInput");
-        q.value = btn.dataset.raw || "";
-        q.focus();
-      });
-    });
-
-    document.getElementById("renameBtn").addEventListener("click", () => {
-      const next = prompt("给你的省钱小账本起个名字：", store.title || "今日省钱");
-      if (next && next.trim()) {
-        store.title = next.trim().slice(0, 20);
-        saveStore(store);
-        render();
-      }
-    });
-
-    document.getElementById("backupBtn").addEventListener("click", () => {
-      document.getElementById("backupArea").value = JSON.stringify(store, null, 2);
-      document.getElementById("backupModal").classList.add("show");
-    });
-    document.getElementById("closeBackupBtn").addEventListener("click", () => {
-      document.getElementById("backupModal").classList.remove("show");
-    });
-    document.getElementById("copyBackupBtn").addEventListener("click", () => {
-      const txt = document.getElementById("backupArea").value;
-      if (window.SaveBridge && typeof window.SaveBridge.copyText === "function") {
-        window.SaveBridge.copyText(txt);
-      } else if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(txt).then(() => alert("已复制")).catch(() => {
-          document.getElementById("backupArea").select();
-          document.execCommand("copy");
-          alert("已尝试复制（如未成功请长按文本框全选复制）");
-        });
+      if (latest.surplus > 0 && !latest.surplusUsed) {
+        host.innerHTML = `<section class="goal-done-card"><h3>🎉 ${esc(latest.name)} 已达成</h3><p>上个目标攒到 ${fmtMoney(centsOf(latest.achievedAmount || 0))} · 目标 ${fmtMoney(centsOf(latest.targetAmount))}</p><div class="goal-done-amount">多出的结余 ${fmtMoney(centsOf(latest.surplus))}</div><p>开始下一个目标时，可以自己选择把它带进去，或者从 ¥0 重新开始。</p><button type="button" class="btn-primary" data-action="new-goal">开启下一个目标</button></section>${hist}`;
       } else {
-        document.getElementById("backupArea").select();
-        document.execCommand("copy");
-        alert("已尝试复制（如未成功请长按文本框全选复制）");
+        host.innerHTML = `<section class="goal-done-card"><h3>🎉 ${esc(latest.name)} 已达成</h3><p>这个目标已经完成，想继续攒下一个的话，可以重新定一个。</p><button type="button" class="btn-primary" data-action="new-goal">设定新目标</button></section>${hist}`;
+      }
+    }
+
+    function trendChartHTML(endMonth) {
+      const months = [];
+      for (let i = 5; i >= 0; i--) months.push(shiftMonth(endMonth, -i));
+      const vals = months.map((m) => splitTotals(store.entries.filter((e) => e.dayKey.slice(0, 7) === m)).netCents);
+      const posMax = Math.max(1, ...vals.filter((v) => v > 0));
+      const negMax = Math.max(1, ...vals.filter((v) => v < 0).map((v) => -v));
+      return `<div class="trend-chart">` + months.map((m, i) => {
+        const v = vals[i];
+        if (v < 0) {
+          const h = Math.max(2, Math.round((Math.abs(v) / negMax) * 18));
+          return `<div class="trend-col"><div class="trend-top"></div><div class="trend-bottom"><span class="trend-val neg" style="top:${h + 2}px">${fmtValue(v)}</span><i class="trend-bar neg" style="height:${h}px"></i></div><div class="trend-month">${Number(m.slice(5))}月</div></div>`;
+        }
+        if (v === 0) return `<div class="trend-col"><div class="trend-top"><span class="trend-val zero">0</span></div><div class="trend-bottom"></div><div class="trend-month">${Number(m.slice(5))}月</div></div>`;
+        const h = Math.max(3, Math.round((v / posMax) * 44));
+        return `<div class="trend-col"><div class="trend-top"><span class="trend-val" style="bottom:${h + 2}px">${fmtValue(v)}</span><i class="trend-bar" style="height:${h}px"></i></div><div class="trend-bottom"></div><div class="trend-month">${Number(m.slice(5))}月</div></div>`;
+      }).join("") + `</div>`;
+    }
+
+    function renderReview() {
+      const current = currentMonthKey();
+      if (!/^\d{4}-\d{2}$/.test(viewMonth) || viewMonth > current) viewMonth = current;
+      const list = store.entries.filter((e) => e.dayKey.slice(0, 7) === viewMonth);
+      const total = splitTotals(list);
+      const prev = shiftMonth(viewMonth, -1);
+      const prevTotal = splitTotals(store.entries.filter((e) => e.dayKey.slice(0, 7) === prev));
+      const diff = total.netCents - prevTotal.netCents;
+      let compare;
+      if (prevTotal.netCents > 0) {
+        const pct = (diff / prevTotal.netCents) * 100;
+        const up = diff >= 0;
+        compare = `<span>${up ? "↑" : "↓"} 比上月${up ? "多" : "少"}省 <b class="${up ? "" : "down"}">${fmtMoney(Math.abs(diff))}</b></span><span class="pct ${up ? "" : "down"}">${up ? "+" : "−"}${Math.abs(pct).toFixed(1)}%</span>`;
+      } else {
+        compare = `<span>上月 ${fmtMoney(prevTotal.netCents)} · 不计算百分比</span>`;
+      }
+      const dayMap = new Map();
+      for (const e of list) {
+        if (!dayMap.has(e.dayKey)) dayMap.set(e.dayKey, []);
+        dayMap.get(e.dayKey).push(e);
+      }
+      const dayKeys = [...dayMap.keys()].sort().reverse();
+      const dayHTML = dayKeys.map((dk) => {
+        const arr = dayMap.get(dk).slice().sort((a, b) => Date.parse(b.ts) - Date.parse(a.ts));
+        const dt = splitTotals(arr);
+        return `<section class="day-group"><div class="day-head"><span><b>${monthCN(dk)}</b> ${weekdayCN(dk)}</span><span>当天净省 <b class="${dt.netCents < 0 ? "neg" : ""}">${fmtMoney(dt.netCents)}</b></span></div><div class="list-box">${arr.map(recordHTML).join("")}</div></section>`;
+      }).join("");
+      $("reviewBody").innerHTML = `
+        <div class="month-switch">
+          <button type="button" class="month-arrow" data-action="month-prev" aria-label="上个月">‹</button>
+          <div class="month-center"><span class="month-title">${monthTitle(viewMonth)}</span>${viewMonth === current ? `<span class="month-badge">本月</span>` : `<button type="button" class="month-now" data-action="month-now">回到本月</button>`}</div>
+          <button type="button" class="month-arrow" data-action="month-next" aria-label="下个月" ${viewMonth >= current ? "disabled" : ""}>›</button>
+        </div>
+        <section class="hero review-hero ${total.netCents < 0 ? "neg" : ""}">
+          <div class="hero-top"><span class="hero-label">本月净省</span><span class="stat-pill">${list.length} 笔</span></div>
+          <div class="hero-amt" id="reviewNet">${fmtMoney(total.netCents)}</div>
+          <div class="net-breakdown"><span class="net-pill saved">省下 ${total.savedCents ? fmtSigned(total.savedCents, true) : "¥0.00"}</span><span class="net-pill failed">没忍住 ${total.failedCents ? fmtSigned(-total.failedCents) : "¥0.00"}</span></div>
+          <div class="compare-line">${compare}</div>
+        </section>
+        <section class="card trend-card"><div class="trend-head"><h3>近 6 个月</h3><span>每月净省 · 零线以下为负</span></div>${trendChartHTML(viewMonth)}</section>
+        <div class="list-head"><span>每天净省</span><span>${Number(viewMonth.slice(5))} 月 · ${list.length} 笔</span></div>
+        ${list.length ? dayHTML : `<div class="empty">这个月还没有记录呢～<br>去「记账」页记一笔吧。</div>`}`;
+    }
+
+    function renderAll() {
+      renderHome();
+      renderGoal();
+      renderReview();
+    }
+
+    function setTab(tab) {
+      if (!["home", "goal", "review"].includes(tab)) return;
+      currentTab = tab;
+      for (const v of document.querySelectorAll(".view")) v.hidden = v.id !== ("view" + tab.charAt(0).toUpperCase() + tab.slice(1));
+      document.querySelectorAll(".tabbar .tab").forEach((b) => {
+        const on = b.dataset.tab === tab;
+        b.classList.toggle("active", on);
+        b.setAttribute("aria-selected", on ? "true" : "false");
+      });
+      if (tab === "home") renderHome(); else if (tab === "goal") renderGoal(); else renderReview();
+      window.scrollTo(0, 0);
+    }
+
+    function showOverlay(ov) {
+      if (!ov) return;
+      ov.classList.add("show");
+      ov.setAttribute("aria-hidden", "false");
+      document.body.classList.add("has-overlay");
+    }
+    function closeOverlay(ov) {
+      if (!ov) return;
+      ov.classList.remove("show");
+      ov.setAttribute("aria-hidden", "true");
+      if (!document.querySelector(".overlay.show")) document.body.classList.remove("has-overlay");
+    }
+    function closeAllOverlays() {
+      document.querySelectorAll(".overlay.show").forEach(closeOverlay);
+    }
+
+    function submitRecord(type) {
+      const q = $("quickInput"), n = $("noteInput");
+      const parsed = parseSavingsInput(q.value);
+      if (!parsed.ok) { notify(parsed.error); q.focus(); return; }
+      const now = new Date();
+      const note = [parsed.note, n.value.trim()].filter(Boolean).join(" · ").slice(0, 140);
+      store.entries.unshift({
+        id: newId("sav"), name: parsed.name, amount: parsed.amount, type: type === "failed" ? "failed" : "saved",
+        note, dayKey: localDateStr(now), ts: now.toISOString(),
+      });
+      const savedOk = saveStore();
+      q.value = ""; n.value = "";
+      renderAll();
+      if (!savedOk) return;
+      notify(type === "failed" ? `已记下没忍住 ${fmtMoney(centsOf(parsed.amount))}，下次再守住钱包 💪` : `✅ 已省下 ${fmtMoney(centsOf(parsed.amount))}！`);
+    }
+
+    function openEdit(id) {
+      const e = store.entries.find((x) => x.id === id);
+      if (!e) return;
+      editingId = id;
+      const d = new Date(e.ts);
+      const ov = $("editOverlay");
+      ov.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="editTitle">
+        <div class="sheet-handle"></div>
+        <div class="sheet-head"><div><h3 id="editTitle">编辑记录</h3><div class="sheet-sub">改完保存，所有统计马上重算</div></div><button type="button" class="close-x" data-close-overlay aria-label="关闭">×</button></div>
+        <label class="field">名称<input id="editName" class="text-input" type="text" maxlength="60" value="${esc(e.name)}" /></label>
+        <label class="field">金额<input id="editAmount" class="text-input" type="text" inputmode="decimal" value="${esc(e.amount)}" /></label>
+        <label class="field">备注<input id="editNote" class="text-input" type="text" maxlength="140" value="${esc(e.note)}" /></label>
+        <div class="field-row"><label class="field">日期<input id="editDate" type="date" value="${localDateStr(d)}" /></label><label class="field">时间<input id="editTime" type="time" value="${pad2(d.getHours())}:${pad2(d.getMinutes())}" /></label></div>
+        <button type="button" class="btn-primary" id="editSaveBtn">✓ 保存修改</button>
+        <div class="center-hint">保存后会重新排序，并更新所有统计</div>
+        <button type="button" class="link-danger" id="editDeleteBtn">删除这条记录</button>
+      </div>`;
+      showOverlay(ov);
+      $("editSaveBtn").addEventListener("click", saveEdit);
+      $("editDeleteBtn").addEventListener("click", () => {
+        const name = e.name;
+        closeOverlay(ov);
+        deleteEntry(id, name);
+      });
+      setTimeout(() => { const n = $("editName"); if (n) n.focus(); }, 60);
+    }
+
+    function saveEdit() {
+      const e = store.entries.find((x) => x.id === editingId);
+      if (!e) { closeOverlay($("editOverlay")); return; }
+      const name = $("editName").value.trim();
+      const amountCents = parseAmountFromInput($("editAmount").value);
+      const dateC = $("editDate").value, timeC = $("editTime").value;
+      const dt = parseEditDateTime(dateC, timeC);
+      if (!name) { notify("名称不能为空"); $("editName").focus(); return; }
+      if (amountCents == null) { notify("请输入大于 0 的金额，最多两位小数"); $("editAmount").focus(); return; }
+      if (!dt) { notify("日期或时间格式不对"); return; }
+      e.name = name.slice(0, 60);
+      e.amount = amountCents / 100;
+      e.note = $("editNote").value.trim().slice(0, 140);
+      e.dayKey = dateC;
+      e.ts = dt.toISOString();
+      const savedOk = saveStore();
+      closeOverlay($("editOverlay"));
+      renderAll();
+      if (savedOk) notify("已保存修改");
+    }
+
+    let undoState = null;
+    function hideUndoToast() {
+      $("undoToast").hidden = true;
+      undoState = null;
+    }
+    function deleteEntry(id, knownName) {
+      const index = store.entries.findIndex((x) => x.id === id);
+      if (index < 0) return;
+      const entry = store.entries.splice(index, 1)[0];
+      saveStore();
+      renderAll();
+      if (undoState && undoState.timer) clearTimeout(undoState.timer);
+      $("undoToastText").textContent = `已删除「${knownName || entry.name}」 · 5 秒内可撤销`;
+      $("undoToast").hidden = false;
+      undoState = { entry, index, timer: setTimeout(hideUndoToast, 5000) };
+    }
+    function undoDelete() {
+      if (!undoState) return;
+      clearTimeout(undoState.timer);
+      const { entry, index } = undoState;
+      undoState = null;
+      $("undoToast").hidden = true;
+      store.entries.splice(Math.min(index, store.entries.length), 0, entry);
+      saveStore();
+      renderAll();
+      notify("已撤销删除");
+    }
+
+    function openNewGoalForm() {
+      if (activeGoal()) { notify("先完成或修改当前目标"); return; }
+      const completed = completedGoals();
+      const prev = completed[0] || null;
+      if (prev && prev.surplus > 0 && !prev.surplusUsed) {
+        openGoalForm({ kind: "carry", prevGoalId: prev.id, carryCents: centsOf(prev.surplus) });
+      } else if (!completed.length) {
+        openGoalForm({ kind: "first" });
+      } else {
+        openGoalForm({ kind: "plain", prevGoalId: prev ? prev.id : null });
+      }
+    }
+
+    function optionCardHTML(value, label, desc, checked) {
+      return `<label class="option-card"><input type="radio" name="goalStartMode" value="${value}" ${checked ? "checked" : ""} /><span>${label}</span><small>${desc}</small></label>`;
+    }
+
+    function openGoalForm(ctx) {
+      goalDialog = ctx;
+      const ov = $("goalOverlay");
+      const now = new Date();
+      let html;
+      if (ctx.kind === "edit") {
+        const g = store.goals.find((x) => x.id === ctx.goalId);
+        if (!g) return;
+        html = `<div class="sheet-head"><div><h3 class="goal-form-title">修改目标</h3><div class="sheet-sub">改完保存，目标和进度马上重算</div></div><button type="button" class="close-x" data-close-overlay aria-label="关闭">×</button></div>
+          <label class="field">目标名称<input id="goalNameInput" class="text-input" type="text" maxlength="60" value="${esc(g.name)}" /></label>
+          <label class="field">目标金额<input id="goalTargetInput" class="text-input" type="text" inputmode="decimal" value="${esc(g.targetAmount)}" /></label>
+          <button type="button" class="btn-primary" id="goalSubmitBtn">保存修改</button>`;
+      } else {
+        const isFirst = ctx.kind === "first";
+        const title = isFirst ? "设定目标" : "开启下一个目标";
+        const sub = isFirst ? "先定一个想买的东西" : "把目标定下来，继续一笔一笔攒";
+        const nowVal = datetimeLocalValue(now); ctx.defaultNowVal = nowVal; ctx.openedIso = now.toISOString();
+        const before = netBeforeTs(now.getTime());
+        const startOptions = isFirst ? `<div class="section-note" style="font-weight:800;color:var(--text);margin-top:2px">从哪儿开始攒？</div>
+          <div class="option-grid">
+            ${optionCardHTML("existing", `带上已有净省 <strong id="goalExistingAmount">${fmtMoney(before)}</strong>`, "之前的净省也算进来", before > 0)}
+            ${optionCardHTML("zero", "从 ¥0 开始", "只算创建后的净省", before <= 0)}
+          </div>
+          <div class="start-time-row"><span>⏱ 起算时间</span><input id="goalStartInput" type="datetime-local" value="${nowVal}" /></div>` : "";
+        let carryOptions = "";
+        if (ctx.kind === "carry") {
+          const c = ctx.carryCents || 0;
+          carryOptions = `<div class="section-note" style="font-weight:800;color:var(--text)">上个目标的结余，要怎么用？</div>
+          <div class="option-grid">
+            <label class="option-card"><input type="radio" name="goalCarryMode" value="carry" checked /><span>带入结余</span><small>新目标已攒 ${fmtMoney(c)}</small><span class="opt-right">还差 <b id="carryRemain">—</b></span></label>
+            <label class="option-card"><input type="radio" name="goalCarryMode" value="zero" /><span>从 ¥0 开始</span><small>旧结余留在历史里</small><span class="opt-right">还差 <b id="zeroRemain">—</b></span></label>
+          </div>`;
+        } else if (ctx.kind === "plain") {
+          carryOptions = `<div class="section-note">上个目标已达成，这个新目标从 ¥0 开始攒。</div>`;
+        }
+        html = `<div class="sheet-head"><div><h3 class="goal-form-title">${title}</h3><div class="sheet-sub">${sub}</div></div><button type="button" class="close-x" data-close-overlay aria-label="关闭">×</button></div>
+          <label class="field">目标名称<input id="goalNameInput" class="text-input" type="text" maxlength="60" placeholder="例如：Nintendo Switch 2" /></label>
+          <label class="field">目标金额<input id="goalTargetInput" class="text-input" type="text" inputmode="decimal" placeholder="¥ 2,000" /></label>
+          ${startOptions}${carryOptions}
+          <button type="button" class="btn-primary" id="goalSubmitBtn">${isFirst ? "开始攒钱" : "开始新目标"}</button>
+          <div class="center-hint">${isFirst ? "之后每笔「省下了」自动加入，每笔「没忍住」自动扣除。" : "达成后由你手动确认 · 旧目标会存档"}</div>`;
+      }
+      ov.innerHTML = `<div class="sheet" role="dialog" aria-modal="true">${html}</div>`;
+      showOverlay(ov);
+      $("goalSubmitBtn").addEventListener("click", submitGoalForm);
+      updateGoalFormPreview();
+      setTimeout(() => { const n = $("goalNameInput"); if (n) n.focus(); }, 60);
+    }
+
+    function updateGoalFormPreview() {
+      if (!goalDialog) return;
+      if (goalDialog.kind === "first") {
+        const startInput = $("goalStartInput");
+        const dt = startInput ? parseDateTimeLocal(startInput.value) : null;
+        const amt = dt ? netBeforeTs(dt.getTime()) : 0;
+        const ex = $("goalExistingAmount");
+        if (ex) ex.textContent = fmtMoney(amt);
+      }
+      if (goalDialog.kind === "carry") {
+        const targetC = parseAmountFromInput($("goalTargetInput").value);
+        const carry = goalDialog.carryCents || 0;
+        const cr = $("carryRemain"), zr = $("zeroRemain");
+        if (cr) cr.textContent = targetC == null ? "—" : fmtMoney(Math.max(0, targetC - carry));
+        if (zr) zr.textContent = targetC == null ? "—" : fmtMoney(targetC);
+      }
+    }
+
+    function submitGoalForm() {
+      const ctx = goalDialog;
+      if (!ctx) return;
+      const name = $("goalNameInput").value.trim();
+      const targetC = parseAmountFromInput($("goalTargetInput").value);
+      if (!name) { notify("先给目标起个名字"); $("goalNameInput").focus(); return; }
+      if (targetC == null) { notify("目标金额要大于 0，最多两位小数"); $("goalTargetInput").focus(); return; }
+      if (ctx.kind === "edit") {
+        const g = store.goals.find((x) => x.id === ctx.goalId);
+        if (!g) { closeOverlay($("goalOverlay")); return; }
+        g.name = name.slice(0, 60); g.targetAmount = targetC / 100;
+        saveStore(); closeOverlay($("goalOverlay")); renderAll(); notify("已保存目标"); return;
+      }
+      if (activeGoal()) { notify("一次只专注一个目标"); closeOverlay($("goalOverlay")); return; }
+      let startAmount = 0, startedAt = new Date().toISOString(), prevGoal = null;
+      if (ctx.kind === "first") {
+        const chosen = (document.querySelector('input[name="goalStartMode"]:checked') || {}).value || "zero";
+        const rawInputVal = ($("goalStartInput") || {}).value;
+        const dt = parseDateTimeLocal(rawInputVal);
+        if (!dt) { notify("起算时间格式不对"); return; }
+        if (chosen === "zero" && ctx.defaultNowVal && rawInputVal === ctx.defaultNowVal && ctx.openedIso) {
+          startedAt = new Date().toISOString();
+        } else {
+          startedAt = dt.toISOString();
+        }
+        if (chosen === "existing") startAmount = netBeforeTs(Date.parse(startedAt)) / 100;
+      } else if (ctx.kind === "carry") {
+        const choice = (document.querySelector('input[name="goalCarryMode"]:checked') || {}).value || "zero";
+        if (choice === "carry") startAmount = (ctx.carryCents || 0) / 100;
+        prevGoal = store.goals.find((x) => x.id === ctx.prevGoalId) || null;
+        if (prevGoal) prevGoal.surplusUsed = true;
+      } else if (ctx.kind === "plain") {
+        prevGoal = store.goals.find((x) => x.id === ctx.prevGoalId) || null;
+        if (prevGoal) prevGoal.surplusUsed = true;
+      }
+      if (prevGoal && prevGoal.status !== "completed") prevGoal = null;
+      store.goals.push({ id: newId("goal"), name: name.slice(0, 60), targetAmount: targetC / 100, startAmount: round2(startAmount), startedAt, status: "active" });
+      saveStore();
+      closeOverlay($("goalOverlay"));
+      goalDialog = null;
+      renderAll();
+      setTab("goal");
+      notify(ctx.kind === "first" ? "目标已开始，一起加油 🎯" : "新目标开始啦 🎯");
+    }
+
+    function completeGoal(id) {
+      const g = store.goals.find((x) => x.id === id && x.status === "active");
+      if (!g) return;
+      const st = goalStats(g);
+      if (!st.reached) { notify("还差 " + fmtMoney(st.remainingCents) + "，继续加油"); return; }
+      g.status = "completed";
+      g.completedAt = new Date().toISOString();
+      g.achievedAmount = st.achievedCents / 100;
+      g.surplus = Math.max(0, (st.achievedCents - st.targetCents)) / 100;
+      g.surplusUsed = g.surplus <= 0;
+      saveStore();
+      renderAll();
+      if (g.surplus > 0) {
+        notify(`🎉 目标达成！多出的 ${fmtMoney(centsOf(g.surplus))} 可以自己选择带不带到下一个目标`);
+        openNewGoalForm();
+      } else {
+        notify("🎉 目标达成！刚刚好，开启下一个目标吧");
+      }
+    }
+
+    function openGoalHistory() {
+      const list = completedGoals();
+      const rows = list.map((g) => {
+        const when = g.completedAt ? fmtWhen(g.completedAt) : "";
+        return `<div class="history-item"><b>${esc(g.name)}</b><span>目标 ${fmtMoney(centsOf(g.targetAmount))} · 攒到 ${fmtMoney(centsOf(g.achievedAmount || 0))} · 结余 ${fmtMoney(centsOf(g.surplus || 0))}</span><span>${when}</span></div>`;
+      }).join("") || `<div class="small">还没有完成的目标。</div>`;
+      $("goalHistoryOverlay").innerHTML = `<div class="sheet" role="dialog" aria-modal="true"><div class="sheet-handle"></div><div class="sheet-head"><div><h3>已完成的目标</h3><div class="sheet-sub">每一个达成的目标，都算数</div></div><button type="button" class="close-x" data-close-overlay aria-label="关闭">×</button></div>${rows}</div>`;
+      showOverlay($("goalHistoryOverlay"));
+    }
+
+    function openRename() {
+      $("renameOverlay").innerHTML = `<div class="dialog" role="dialog" aria-modal="true"><h3>给账本起个名字</h3><input id="renameInput" class="text-input" type="text" maxlength="20" value="${esc(store.title || "今日省钱")}" /><div class="btn-row"><button type="button" class="btn-small" data-close-overlay>取消</button><button type="button" class="btn-small ok" id="renameSaveBtn">保存</button></div></div>`;
+      showOverlay($("renameOverlay"));
+      setTimeout(() => { const i = $("renameInput"); if (i) { i.focus(); i.select(); } }, 60);
+      $("renameSaveBtn").addEventListener("click", () => {
+        const next = $("renameInput").value.trim();
+        if (next) { store.title = next.slice(0, 20); saveStore(); renderAll(); }
+        closeOverlay($("renameOverlay"));
+      });
+      $("renameInput").addEventListener("keydown", (ev) => { if (ev.key === "Enter") $("renameSaveBtn").click(); });
+    }
+
+    function exportPayload() {
+      return { version: STORE_VERSION, title: store.title, entries: store.entries, goals: store.goals };
+    }
+    function snapshotSummaries() {
+      return store.snapshots.map((s) => {
+        const t = splitTotals(s.state.entries);
+        return `<div class="snapshot-item"><div class="snapshot-main"><div class="snapshot-title">${esc(fmtWhen(s.at))} <span class="mini-badge">${esc(s.reason)}</span></div><div class="small">${s.state.entries.length} 条记录 · 净省 ${fmtMoney(t.netCents)}</div></div><button type="button" class="btn-small" data-action="restore-snapshot" data-id="${esc(s.id)}">恢复</button></div>`;
+      }).join("");
+    }
+    function renderSnapshots() {
+      const el = $("snapshotList");
+      if (!el) return;
+      el.innerHTML = store.snapshots.length ? snapshotSummaries() : `<div class="small">还没有快照。导入前或恢复前会自动留一份，最多保留最近 3 份。</div>`;
+    }
+
+    async function copyBackupText() {
+      const area = $("backupArea");
+      if (!area) return;
+      const text = area.value;
+      let copied = false;
+      if (window.SaveBridge && typeof window.SaveBridge.copyText === "function") {
+        try { window.SaveBridge.copyText(text); copied = true; } catch (err) {}
+      }
+      if (!copied && navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        try { await navigator.clipboard.writeText(text); copied = true; } catch (err) {}
+      }
+      if (!copied) {
+        try {
+          area.focus();
+          area.select();
+          area.setSelectionRange(0, text.length);
+          copied = document.execCommand("copy");
+        } catch (err) {}
+      }
+      if (copied) {
+        notify("已复制备份文本");
+      } else {
+        try { area.focus(); area.select(); } catch (err) {}
+        notify("没能自动复制，已选中文本，请长按复制");
+      }
+    }
+
+    function openBackup() {
+      pendingImport = null;
+      $("backupOverlay").innerHTML = `<div class="dialog backup-dialog" role="dialog" aria-modal="true" aria-labelledby="backupTitle">
+        <div class="dialog-head"><h3 id="backupTitle">备份与快照</h3><button type="button" class="close-x" id="closeBackupBtn" data-close-overlay aria-label="关闭">×</button></div>
+        <div class="small">存在本机 · 不上传</div>
+        <section class="soft-card"><div class="block-title">📋 复制备份文本</div><div class="small">整份账本变成一段文本，可以粘到备忘录、文件，或发给自己。</div><textarea id="backupArea" readonly>${esc(JSON.stringify(exportPayload(), null, 2))}</textarea><div class="btn-row"><button type="button" class="btn-small ok" id="copyBackupBtn">复制备份</button></div></section>
+        <section class="soft-card"><div class="block-title">📥 导入备份</div><div class="small">先检查，再确认覆盖。导入前会自动保存一份「导入前快照」。</div><textarea id="importArea" placeholder="把之前备份的 JSON 粘贴到这里"></textarea><div class="btn-row"><button type="button" class="btn-small" id="previewImportBtn" data-action="preview-import">检查备份</button><button type="button" class="btn-small ok" id="confirmImportBtn" data-action="confirm-import" hidden>确认覆盖并导入</button></div><div id="importPreview" class="import-preview" hidden></div></section>
+        <section><div class="list-head"><span>自动快照</span><span>保留最近 3 份</span></div><div id="snapshotList"></div><div class="small">覆盖导入前会自动留一份快照，恢复前也会先备份当前账本。</div></section>
+      </div>`;
+      showOverlay($("backupOverlay"));
+      renderSnapshots();
+      $("copyBackupBtn").addEventListener("click", copyBackupText);
+      $("importArea").addEventListener("input", () => { pendingImport = null; $("importPreview").hidden = true; $("confirmImportBtn").hidden = true; });
+    }
+
+    function previewImport() {
+      const rawText = $("importArea").value;
+      const box = $("importPreview"), btn = $("confirmImportBtn");
+      pendingImport = null;
+      box.hidden = false;
+      if (rawText.length > 2 * 1024 * 1024) { box.className = "import-preview error"; box.textContent = "备份文本过大（超过 2 MB 上限），无法导入。"; btn.hidden = true; return; }
+      const text = rawText.trim();
+      if (!text) { box.className = "import-preview error"; box.textContent = "请先粘贴备份文本。"; btn.hidden = true; return; }
+      let parsed;
+      try { parsed = JSON.parse(text); } catch (err) { box.className = "import-preview error"; box.textContent = "不是有效的 JSON：" + err.message; btn.hidden = true; return; }
+      const res = validateImportObject(parsed);
+      if (!res.ok) {
+        box.className = "import-preview error";
+        box.innerHTML = `<b>检查没通过，不能导入：</b><div>${res.errors.slice(0, 8).map((e) => "• " + esc(e)).join("<br>")}</div>${res.errors.length > 8 ? `<div>……还有 ${res.errors.length - 8} 处问题</div>` : ""}<div style="margin-top:4px">原数据没有改动。</div>`;
+        btn.hidden = true;
+        return;
+      }
+      pendingImport = res.store;
+      const t = splitTotals(res.store.entries);
+      box.className = "import-preview";
+      box.innerHTML = `<b>✅ 检查通过 · ${res.store.entries.length} 条记录</b><div class="preview-stats"><span class="preview-stat">省下 ${t.savedCents ? fmtSigned(t.savedCents, true) : "¥0.00"}</span><span class="preview-stat">没忍住 ${t.failedCents ? fmtSigned(-t.failedCents) : "¥0.00"}</span><span class="preview-stat">净省 ${fmtMoney(t.netCents)}</span></div><div class="small">将覆盖当前 ${store.entries.length} 条记录${store.goals.length ? `、${store.goals.length} 个目标` : ""}。确认后自动保存「导入前快照」。</div>`;
+      btn.hidden = false;
+    }
+
+    function makeSnapshot(reason) {
+      const snap = { id: newId("snap"), at: new Date().toISOString(), reason, state: cloneState(store) };
+      store.snapshots.unshift(snap);
+      if (store.snapshots.length > 3) store.snapshots.length = 3;
+    }
+
+    function confirmImport() {
+      if (!pendingImport) return;
+      makeSnapshot("导入前");
+      const snapshots = store.snapshots;
+      store = { version: STORE_VERSION, title: pendingImport.title, entries: pendingImport.entries, goals: pendingImport.goals, snapshots };
+      pendingImport = null;
+      viewMonth = currentMonthKey();
+      const savedOk = saveStore();
+      closeOverlay($("backupOverlay"));
+      renderAll();
+      if (savedOk) notify("✅ 导入成功，已覆盖当前账本");
+    }
+
+    function restoreSnapshot(id) {
+      const snap = store.snapshots.find((s) => s.id === id);
+      if (!snap) return;
+      makeSnapshot("恢复前");
+      const snapshots = store.snapshots;
+      store = { version: STORE_VERSION, title: snap.state.title, entries: JSON.parse(JSON.stringify(snap.state.entries)), goals: JSON.parse(JSON.stringify(snap.state.goals)), snapshots };
+      viewMonth = currentMonthKey();
+      saveStore();
+      closeOverlay($("backupOverlay"));
+      renderAll();
+      notify("已恢复快照，恢复前账本也存了一份");
+    }
+
+    const MAX_IMPORT_ENTRIES = 5000;
+    const MAX_IMPORT_GOALS = 200;
+    const MAX_AMOUNT_YUAN = 999999999.99;
+
+    function validateImportObject(obj) {
+      const errors = [];
+      if (!obj || typeof obj !== "object" || Array.isArray(obj)) return { ok: false, errors: ["顶部必须是一个 JSON 对象"] };
+      if (obj.title !== undefined && typeof obj.title !== "string") errors.push("title 必须是文字");
+      if (!Array.isArray(obj.entries)) errors.push("缺少 entries 数组");
+      else if (obj.entries.length > MAX_IMPORT_ENTRIES) errors.push("记录条数超过上限（最多 " + MAX_IMPORT_ENTRIES + " 条）");
+      if (obj.goals !== undefined && !Array.isArray(obj.goals)) errors.push("goals 必须是数组");
+      else if (Array.isArray(obj.goals) && obj.goals.length > MAX_IMPORT_GOALS) errors.push("目标数量超过上限（最多 " + MAX_IMPORT_GOALS + " 个）");
+      const entries = [];
+      const ids = new Set();
+      if (Array.isArray(obj.entries) && obj.entries.length <= MAX_IMPORT_ENTRIES) {
+        obj.entries.forEach((e, i) => {
+          const p = "第 " + (i + 1) + " 条记录";
+          if (!e || typeof e !== "object" || Array.isArray(e)) { errors.push(p + "不是对象"); return; }
+          let bad = false;
+          const name = typeof e.name === "string" ? e.name.trim() : "";
+          if (!name) { errors.push(p + "：名称不能为空"); bad = true; }
+          if (name.length > 60) { errors.push(p + "：名称不能超过 60 个字"); bad = true; }
+          if (typeof e.amount !== "number" || !Number.isFinite(e.amount) || e.amount <= 0) { errors.push(p + "：金额必须大于 0 的数字"); bad = true; }
+          else if (e.amount > MAX_AMOUNT_YUAN) { errors.push(p + "：金额不能超过 " + MAX_AMOUNT_YUAN); bad = true; }
+          else if (Math.abs(e.amount - Math.round(e.amount * 100) / 100) > 1e-9) { errors.push(p + "：金额最多两位小数"); bad = true; }
+          if (e.type !== undefined && e.type !== "saved" && e.type !== "failed") { errors.push(p + "：type 只能是 saved 或 failed"); bad = true; }
+          if (e.note !== undefined && typeof e.note !== "string") { errors.push(p + "：备注必须是文字"); bad = true; }
+          const ts = typeof e.ts === "string" ? Date.parse(e.ts) : NaN;
+          if (!Number.isFinite(ts)) { errors.push(p + "：ts 时间格式不正确"); bad = true; }
+          if (e.dayKey !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(String(e.dayKey))) { errors.push(p + "：dayKey 日期格式不正确"); bad = true; }
+          if (e.id !== undefined) {
+            if (typeof e.id !== "string" || !e.id.trim()) { errors.push(p + "：id 无效"); bad = true; }
+            else if (ids.has(e.id)) { errors.push(p + "：id 重复（" + e.id + "）"); bad = true; }
+            else ids.add(e.id);
+          }
+          if (bad) return;
+          entries.push({
+            id: typeof e.id === "string" ? e.id : newId("sav"), name: name.slice(0, 60), amount: Math.round(e.amount * 100) / 100,
+            type: e.type === "failed" ? "failed" : "saved", note: typeof e.note === "string" ? e.note.slice(0, 140) : "",
+            dayKey: e.dayKey || localDateStr(new Date(ts)), ts: new Date(ts).toISOString(),
+          });
+        });
+      }
+      const goals = [];
+      const goalIds = new Set();
+      let activeCount = 0;
+      if (Array.isArray(obj.goals) && obj.goals.length <= MAX_IMPORT_GOALS) {
+        obj.goals.forEach((g, i) => {
+          const p = "第 " + (i + 1) + " 个目标";
+          if (!g || typeof g !== "object" || Array.isArray(g)) { errors.push(p + "不是对象"); return; }
+          let bad = false;
+          if (g.id !== undefined) {
+            if (typeof g.id !== "string" || !g.id.trim()) { errors.push(p + "：id 无效"); bad = true; }
+            else if (goalIds.has(g.id)) { errors.push(p + "：id 重复（" + g.id + "）"); bad = true; }
+            else goalIds.add(g.id);
+          }
+          if (typeof g.name !== "string" || !g.name.trim()) { errors.push(p + "：名称不能为空"); bad = true; }
+          if (typeof g.targetAmount !== "number" || !Number.isFinite(g.targetAmount) || g.targetAmount <= 0) { errors.push(p + "：目标金额必须大于 0 的数字"); bad = true; }
+          else if (g.targetAmount > MAX_AMOUNT_YUAN) { errors.push(p + "：目标金额不能超过 " + MAX_AMOUNT_YUAN); bad = true; }
+          if (typeof g.startedAt !== "string" || !Number.isFinite(Date.parse(g.startedAt))) { errors.push(p + "：startedAt 时间格式不正确"); bad = true; }
+          if (g.status !== undefined && g.status !== "active" && g.status !== "completed") { errors.push(p + "：status 只能是 active 或 completed"); bad = true; }
+          if (g.startAmount !== undefined && (typeof g.startAmount !== "number" || !Number.isFinite(g.startAmount) || Math.abs(g.startAmount) > MAX_AMOUNT_YUAN)) { errors.push(p + "：startAmount 必须是有效范围内的数字"); bad = true; }
+          const status = g.status === "completed" ? "completed" : "active";
+          if (status === "active") activeCount++;
+          if (bad) return;
+          const goal = {
+            id: typeof g.id === "string" && g.id ? g.id : newId("goal"), name: g.name.trim().slice(0, 60), targetAmount: Math.round(g.targetAmount * 100) / 100,
+            startAmount: typeof g.startAmount === "number" ? Math.round(g.startAmount * 100) / 100 : 0,
+            startedAt: new Date(g.startedAt).toISOString(), status,
+          };
+          if (status === "completed") {
+            if (typeof g.achievedAmount === "number" && Number.isFinite(g.achievedAmount)) goal.achievedAmount = g.achievedAmount;
+            if (typeof g.surplus === "number" && Number.isFinite(g.surplus)) goal.surplus = g.surplus;
+            if (typeof g.completedAt === "string" && Number.isFinite(Date.parse(g.completedAt))) goal.completedAt = new Date(g.completedAt).toISOString();
+            goal.surplusUsed = !!g.surplusUsed;
+          }
+          goals.push(goal);
+        });
+      }
+      if (activeCount > 1) errors.push("最多只能有一个进行中的目标");
+      if (errors.length) return { ok: false, errors };
+      return { ok: true, errors: [], store: { version: STORE_VERSION, title: typeof obj.title === "string" && obj.title.trim() ? obj.title.trim().slice(0, 20) : "今日省钱", entries, goals } };
+    }
+
+    document.addEventListener("click", (ev) => {
+      const closer = ev.target.closest("[data-close-overlay]");
+      if (closer) { const ov = closer.closest(".overlay"); if (ov) closeOverlay(ov); return; }
+      const a = ev.target.closest("[data-action]");
+      if (!a) return;
+      const action = a.dataset.action, id = a.dataset.id;
+      if (action === "edit-entry") openEdit(id);
+      else if (action === "month-prev") { viewMonth = shiftMonth(viewMonth, -1); renderReview(); }
+      else if (action === "month-next") { viewMonth = shiftMonth(viewMonth, 1); renderReview(); }
+      else if (action === "month-now") { viewMonth = currentMonthKey(); renderReview(); }
+      else if (action === "new-goal") openNewGoalForm();
+      else if (action === "edit-goal") { const g = store.goals.find((x) => x.id === id); if (g) openGoalForm({ kind: "edit", goalId: g.id }); }
+      else if (action === "complete-goal") completeGoal(id);
+      else if (action === "goal-history") openGoalHistory();
+      else if (action === "preview-import") previewImport();
+      else if (action === "confirm-import") confirmImport();
+      else if (action === "restore-snapshot") restoreSnapshot(id);
+    });
+
+    document.addEventListener("input", (ev) => {
+      if (ev.target.closest && ev.target.closest("#goalOverlay")) updateGoalFormPreview();
+    });
+    document.addEventListener("change", (ev) => {
+      if (ev.target.closest && ev.target.closest("#goalOverlay")) updateGoalFormPreview();
+    });
+
+    let baseViewportHeight = window.innerHeight;
+    function syncViewport() {
+      const vv = window.visualViewport;
+      const curH = vv ? vv.height : window.innerHeight;
+      const activeTag = document.activeElement && document.activeElement.tagName;
+      const editing = activeTag === "INPUT" || activeTag === "TEXTAREA";
+      if (!editing && curH > baseViewportHeight) baseViewportHeight = curH;
+      if (!editing && Math.abs(window.innerHeight - baseViewportHeight) < 80) baseViewportHeight = Math.max(baseViewportHeight, window.innerHeight);
+      const kbOpen = editing && (curH < baseViewportHeight - 120 || (vv && vv.height < window.innerHeight - 120));
+      document.body.classList.toggle("keyboard-open", !!kbOpen);
+      if (vv) {
+        document.documentElement.style.setProperty("--vvh", vv.height + "px");
+        document.documentElement.style.setProperty("--vvtop", vv.offsetTop + "px");
+      } else {
+        document.documentElement.style.setProperty("--vvh", window.innerHeight + "px");
+      }
+    }
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", syncViewport);
+      window.visualViewport.addEventListener("scroll", syncViewport);
+    }
+    window.addEventListener("resize", syncViewport);
+    document.addEventListener("focusin", (ev) => {
+      const target = ev.target;
+      if (target && target.matches && target.matches(".sheet input, .sheet textarea")) {
+        setTimeout(() => { try { target.scrollIntoView({ block: "center", behavior: "smooth" }); } catch { target.scrollIntoView(); } }, 220);
       }
     });
-    document.getElementById("importBackupBtn").addEventListener("click", () => {
-      try {
-        const parsed = JSON.parse(document.getElementById("backupArea").value);
-        if (!Array.isArray(parsed.entries)) throw new Error("格式不对");
-        store = {
-          version: 1,
-          title: typeof parsed.title === "string" && parsed.title.trim() ? parsed.title.trim() : "今日省钱",
-          entries: parsed.entries,
-        };
-        saveStore(store);
-        render();
-        document.getElementById("backupModal").classList.remove("show");
-        notify("✅ 导入成功");
-      } catch (e) {
-        notify("导入失败：" + e.message);
+    document.addEventListener("keydown", (ev) => {
+      if (ev.key === "Escape") {
+        const open = Array.from(document.querySelectorAll(".overlay.show")).pop();
+        if (open) { closeOverlay(open); ev.preventDefault(); }
       }
     });
 
-    render();
-    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+    document.querySelectorAll(".overlay").forEach((ov) => {
+      ov.addEventListener("click", (ev) => { if (ev.target === ov) closeOverlay(ov); });
+    });
+
+    function init() {
+      document.querySelectorAll(".tabbar .tab").forEach((btn) => btn.addEventListener("click", () => setTab(btn.dataset.tab)));
+      $("homeGoalMini").addEventListener("click", () => setTab("goal"));
+      $("saveBtn").addEventListener("click", () => submitRecord("saved"));
+      $("failBtn").addEventListener("click", () => submitRecord("failed"));
+      $("quickInput").addEventListener("keydown", (ev) => { if (ev.key === "Enter") { ev.preventDefault(); submitRecord("saved"); } });
+      document.querySelectorAll(".chip").forEach((btn) => btn.addEventListener("click", () => { const q = $("quickInput"); q.value = btn.dataset.raw || ""; q.focus(); }));
+      $("backupBtn").addEventListener("click", openBackup);
+      $("renameBtn").addEventListener("click", openRename);
+      $("renameBtn").addEventListener("keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); openRename(); } });
+      $("undoBtn").addEventListener("click", undoDelete);
+      $("toastAction").addEventListener("click", () => { const fn = toastActionHandler; hideToast(); if (fn) fn(); });
+    }
+
+    window.SaveTodayApp = {
+      closeTopOverlay() {
+        const open = Array.from(document.querySelectorAll(".overlay.show")).pop();
+        if (!open) return false;
+        closeOverlay(open);
+        return true;
+      },
+    };
+    window.SaveTodayTest = {
+      parseSavingsInput, fmtMoney, fmtCompact, localDateStr, sumCents, splitTotals, goalStats, validateImportObject, copyBackupText,
+    };
+
+    init();
+    renderAll();
+    syncViewport();
+
+    if (!new URLSearchParams(location.search).has("test") && "serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
       navigator.serviceWorker.register("./sw.js").catch(() => {});
     }
   </script>
