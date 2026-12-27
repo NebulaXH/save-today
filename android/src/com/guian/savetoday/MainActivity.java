@@ -33,6 +33,7 @@ import java.nio.file.StandardCopyOption;
 public class MainActivity extends Activity {
     private WebView webView;
     private File dataFile;
+    private FrameLayout rootContainer;
     private final Object fileLock = new Object();
 
     @Override
@@ -43,9 +44,9 @@ public class MainActivity extends Activity {
         Window window = getWindow();
         window.setStatusBarColor(Color.parseColor("#059669"));
         window.setNavigationBarColor(Color.parseColor("#F4FBF7"));
-        FrameLayout container = new FrameLayout(this);
-        container.setFitsSystemWindows(true);
-        container.setBackgroundColor(Color.parseColor("#F4FBF7"));
+        rootContainer = new FrameLayout(this);
+        rootContainer.setFitsSystemWindows(true);
+        rootContainer.setBackgroundColor(Color.parseColor("#F4FBF7"));
 
         webView = new WebView(this);
         WebSettings s = webView.getSettings();
@@ -97,30 +98,34 @@ public class MainActivity extends Activity {
         });
 
         webView.addJavascriptInterface(new SaveBridge(), "SaveBridge");
-        container.addView(webView, new FrameLayout.LayoutParams(
+        rootContainer.addView(webView, new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT,
                 FrameLayout.LayoutParams.MATCH_PARENT));
-        setContentView(container);
-        applySystemBarAppearance(window);
+        setContentView(rootContainer);
+        applySystemBarAppearance(window, false, true);
         webView.loadUrl("file:///android_asset/index.html");
     }
 
     /** 系统栏外观改到 setContentView 之后再做：onCreate 里 decor 还没建好，window.getInsetsController() 会抛 NPE 闪退。 */
-    private void applySystemBarAppearance(Window window) {
+    private void applySystemBarAppearance(Window window, boolean lightStatus, boolean lightNav) {
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                 WindowInsetsController ctrl = window.getInsetsController();
                 if (ctrl != null) {
-                    ctrl.setSystemBarsAppearance(0, WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS);
                     ctrl.setSystemBarsAppearance(
-                            WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS,
+                            lightStatus ? WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS : 0,
+                            WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS);
+                    ctrl.setSystemBarsAppearance(
+                            lightNav ? WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS : 0,
                             WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS);
                 }
             } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 View decor = window.getDecorView();
                 int flags = decor.getSystemUiVisibility();
-                flags |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
-                flags &= ~View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+                if (lightNav) flags |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+                else flags &= ~View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+                if (lightStatus) flags |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+                else flags &= ~View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
                 decor.setSystemUiVisibility(flags);
             }
         } catch (Throwable ignored) { }
@@ -217,6 +222,24 @@ public class MainActivity extends Activity {
         public void toast(String msg) {
             if (msg == null) return;
             runOnUiThread(() -> Toast.makeText(MainActivity.this, msg, Toast.LENGTH_SHORT).show());
+        }
+
+        @JavascriptInterface
+        public void setSystemBarTheme(String statusHex, String navHex, boolean lightStatus, boolean lightNav) {
+            runOnUiThread(() -> {
+                try {
+                    Window w = getWindow();
+                    if (statusHex != null && !statusHex.isEmpty()) {
+                        w.setStatusBarColor(Color.parseColor(statusHex));
+                    }
+                    if (navHex != null && !navHex.isEmpty()) {
+                        int navColor = Color.parseColor(navHex);
+                        w.setNavigationBarColor(navColor);
+                        if (rootContainer != null) rootContainer.setBackgroundColor(navColor);
+                    }
+                    applySystemBarAppearance(w, lightStatus, lightNav);
+                } catch (Throwable ignored) { }
+            });
         }
     }
 }

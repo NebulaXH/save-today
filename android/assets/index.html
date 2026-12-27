@@ -14,15 +14,61 @@
   <style>
     :root {
       --bg: #f4fbf7;
+      --body-bg: linear-gradient(180deg, #ecfdf5 0%, #f4fbf7 35%, #f8fafc 100%);
       --card: #ffffff;
+      --surface-2: #f9fefb;
       --border: rgba(16, 185, 129, 0.22);
       --accent: #10b981;
       --accent-dark: #059669;
+      --btn-fg: #ffffff;
+      --accent-soft: #d1fae5;
+      --accent-ink: #047857;
+      --header-bg: linear-gradient(135deg, #059669, #10b981);
+      --header-fg: #ffffff;
+      --header-border: none;
+      --header-btn-bg: rgba(255, 255, 255, 0.16);
+      --header-btn-border: rgba(255, 255, 255, 0.35);
+      --header-shadow: 0 4px 16px rgba(5, 150, 105, 0.18);
+      --hero-bg: linear-gradient(135deg, #ffffff 0%, #ecfdf5 100%);
+      --hero-amt: #064e3b;
+      --hero-hint-bg: rgba(16, 185, 129, 0.1);
+      --hero-hint-fg: #047857;
+      --saved-bg: #dcfce7;
+      --saved-fg: #047857;
+      --saved-border: #a7f3d0;
       --text: #163026;
       --muted: #5b756a;
       --warm: #b45309;
       --warm-bg: #fff7ed;
       --warm-border: #fed7aa;
+      --fail-card-bg: #fffaf5;
+      --fail-card-border: #fde6cc;
+      --chip-bg: #f0fdf4;
+      --chip-fg: #065f46;
+      --chip-active-bg: #dcfce7;
+      --input-bg: #f9fefb;
+      --input-focus-bg: #ffffff;
+      --tabbar-bg: rgba(255, 255, 255, 0.96);
+      --tabbar-border: rgba(16, 185, 129, 0.16);
+      --tab-active-bg: #d1fae5;
+      --ring-track: #d6f0e3;
+      --ring-inner-bg: #ffffff;
+      --reached-bg: linear-gradient(145deg, #059669, #10b981);
+      --reached-fg: #ffffff;
+      --reached-muted: #d1fae5;
+      --bar-pos-bg: linear-gradient(180deg, #34d399, #90e2bd);
+      --bar-neg-bg: linear-gradient(180deg, #fdba74, #fed7aa);
+      --trend-zero-line: #cde5d8;
+      --sheet-handle: #d7e6dd;
+      --close-bg: #eff8f3;
+      --close-fg: #527064;
+      --option-checked-bg: #f0fdf4;
+      --danger-fg: #b91c1c;
+      --danger-bg: #fef2f2;
+      --danger-border: #fecaca;
+      --toast-bg: rgba(15, 40, 30, 0.94);
+      --toast-fg: #ffffff;
+      --toast-action-fg: #6ee7b7;
       --shadow: 0 8px 24px rgba(16, 185, 129, 0.08);
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -30,7 +76,7 @@
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
-      background: linear-gradient(180deg, #ecfdf5 0%, #f4fbf7 35%, #f8fafc 100%);
+      background: var(--body-bg);
       color: var(--text);
       min-height: 100dvh;
       display: flex;
@@ -41,8 +87,9 @@
     button { color: inherit; }
     [hidden] { display: none !important; }
     header {
-      background: linear-gradient(135deg, #059669, #10b981);
-      color: #fff;
+      background: var(--header-bg);
+      color: var(--header-fg);
+      border-bottom: var(--header-border);
       padding-top: calc(14px + env(safe-area-inset-top, 0px));
       padding-right: calc(16px + env(safe-area-inset-right, 0px));
       padding-bottom: 12px;
@@ -51,17 +98,17 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      box-shadow: 0 4px 16px rgba(5, 150, 105, 0.18);
+      box-shadow: var(--header-shadow);
       position: sticky;
       top: 0;
       z-index: 20;
     }
-    .brand { display: flex; flex-direction: column; gap: 2px; cursor: pointer; border: 0; padding: 0; background: transparent; text-align: left; color: #fff; }
+    .brand { display: flex; flex-direction: column; gap: 2px; cursor: pointer; border: 0; padding: 0; background: transparent; text-align: left; color: var(--header-fg); }
     .brand-title { font-size: 18px; font-weight: 800; display: flex; align-items: center; gap: 6px; }
     .brand-edit { font-size: 12px; opacity: 0.8; }
     .brand-sub { font-size: 11px; opacity: 0.9; }
     .head-actions { display: flex; gap: 6px; }
-    .hbtn { padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.35); background: rgba(255, 255, 255, 0.16); color: #fff; font-size: 12px; cursor: pointer; }
+    .hbtn { padding: 6px 11px; border-radius: 999px; border: 1px solid var(--header-btn-border); background: var(--header-btn-bg); color: var(--header-fg); font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
     main {
       width: min(680px, 100%);
       margin: 0 auto;
@@ -74,77 +121,78 @@
       gap: 12px;
     }
     .view { display: flex; flex-direction: column; gap: 12px; }
-    .hero { background: linear-gradient(135deg, #ffffff 0%, #ecfdf5 100%); border: 1px solid var(--border); border-radius: 18px; padding: 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 8px; }
+    .hero { background: var(--hero-bg); border: 1px solid var(--border); border-radius: 18px; padding: 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 8px; }
     .hero-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
-    .hero-label { font-size: 13px; font-weight: 700; color: var(--accent-dark); }
-    .hero-amt { font-size: 34px; font-weight: 900; color: #064e3b; line-height: 1.08; letter-spacing: -0.5px; font-variant-numeric: tabular-nums; }
+    .hero-label { font-size: 13px; font-weight: 700; color: var(--accent-ink); }
+    .hero-amt { font-size: 34px; font-weight: 900; color: var(--hero-amt); line-height: 1.08; letter-spacing: -0.5px; font-variant-numeric: tabular-nums; }
     .hero.neg .hero-amt { color: var(--warm); }
-    .hero-hint { font-size: 13px; color: #047857; background: rgba(16, 185, 129, 0.1); padding: 7px 11px; border-radius: 10px; line-height: 1.5; }
+    .hero-hint { font-size: 13px; color: var(--hero-hint-fg); background: var(--hero-hint-bg); padding: 7px 11px; border-radius: 10px; line-height: 1.5; }
     .net-breakdown { display: flex; flex-wrap: wrap; gap: 6px; }
     .net-pill { font-size: 12px; font-weight: 700; padding: 4px 9px; border-radius: 9px; font-variant-numeric: tabular-nums; }
-    .net-pill.saved { background: #dcfce7; color: #047857; }
-    .net-pill.failed { background: #ffedd5; color: #b45309; }
-    .stat-pill { font-size: 12px; padding: 4px 10px; border-radius: 999px; background: #fff; border: 1px solid var(--border); color: #065f46; font-weight: 600; }
+    .net-pill.saved { background: var(--saved-bg); color: var(--saved-fg); }
+    .net-pill.failed { background: var(--warm-bg); color: var(--warm); }
+    .stat-pill { font-size: 12px; padding: 4px 10px; border-radius: 999px; background: var(--card); border: 1px solid var(--border); color: var(--accent-ink); font-weight: 600; }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 13px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.03); }
     input[type="text"], input[type="number"], input[type="date"], input[type="time"], input[type="datetime-local"], .text-input {
-      width: 100%; min-height: 42px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border); font-size: 16px; outline: none; background: #f9fefb; color: var(--text);
+      width: 100%; min-height: 42px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border); font-size: 16px; outline: none; background: var(--input-bg); color: var(--text);
     }
-    input:focus, textarea:focus { border-color: var(--accent); background: #fff; }
+    input:focus, textarea:focus { border-color: var(--accent); background: var(--input-focus-bg); }
     .note-row { display: flex; gap: 6px; }
     .note-row input { flex: 1; min-width: 0; font-size: 16px; padding: 8px 10px; }
     .save-btn, .fail-btn { flex-shrink: 0; padding: 0 10px; border-radius: 12px; border: none; font-size: 14px; font-weight: 700; cursor: pointer; min-height: 42px; }
-    .save-btn { background: linear-gradient(135deg, #10b981, #059669); color: #fff; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.28); }
+    .save-btn { background: linear-gradient(135deg, var(--accent), var(--accent-dark)); color: var(--btn-fg); box-shadow: var(--shadow); }
     .fail-btn { background: var(--warm-bg); color: var(--warm); border: 1px solid var(--warm-border); }
     .save-btn:active, .fail-btn:active { transform: scale(0.98); }
     .chips { display: flex; gap: 6px; flex-wrap: wrap; }
-    .chip { padding: 5px 10px; border-radius: 999px; border: 1px solid var(--border); background: #f0fdf4; color: #065f46; font-size: 12px; cursor: pointer; }
-    .chip:active { background: #dcfce7; }
+    .chip { padding: 5px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--chip-bg); color: var(--chip-fg); font-size: 12px; cursor: pointer; }
+    .chip:active { background: var(--chip-active-bg); }
     .list-head { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; color: var(--muted); padding: 4px 4px 0; }
     .list-box { display: flex; flex-direction: column; gap: 8px; margin-bottom: 8px; }
-    .record { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 10px 11px; display: flex; align-items: center; gap: 9px; }
-    .record.fail { background: #fffaf5; border-color: #fde6cc; }
-    .record-icon { width: 30px; height: 30px; flex: 0 0 30px; border-radius: 10px; background: #ecfdf5; display: grid; place-items: center; font-size: 17px; }
-    .record.fail .record-icon { background: #ffedd5; }
+    .record { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 10px 11px; display: flex; align-items: center; gap: 9px; }
+    .record.fail { background: var(--fail-card-bg); border-color: var(--fail-card-border); }
+    .record-icon { width: 30px; height: 30px; flex: 0 0 30px; border-radius: 10px; background: var(--surface-2); display: grid; place-items: center; font-size: 17px; }
+    .record.fail .record-icon { background: var(--warm-bg); }
     .record-main { flex: 1; min-width: 0; }
     .record-line { display: flex; align-items: center; gap: 6px; min-width: 0; }
     .record-name { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .record-meta { margin-top: 3px; color: var(--muted); font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .record-amt { flex-shrink: 0; font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; color: #047857; }
+    .record-amt { flex-shrink: 0; font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--saved-fg); }
     .record.fail .record-amt { color: var(--warm); }
-    .type-tag { flex-shrink: 0; font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 999px; background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
-    .type-tag.fail { background: #ffedd5; color: #b45309; border-color: var(--warm-border); }
-    .icon-btn { flex-shrink: 0; width: 32px; height: 32px; border-radius: 10px; border: 1px solid var(--border); background: #fff; cursor: pointer; font-size: 15px; line-height: 1; color: var(--muted); }
-    .empty { text-align: center; padding: 26px 16px; color: var(--muted); font-size: 13px; background: rgba(255, 255, 255, 0.72); border: 1px dashed var(--border); border-radius: 14px; line-height: 1.7; }
-    .goal-mini { width: 100%; text-align: left; border: 1px solid var(--border); border-radius: 15px; background: #fff; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; cursor: pointer; box-shadow: 0 3px 12px rgba(16, 185, 129, 0.05); }
-    .goal-mini-empty { flex-direction: row; align-items: center; justify-content: space-between; color: var(--accent-dark); font-size: 13px; font-weight: 700; }
+    .type-tag { flex-shrink: 0; font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 999px; background: var(--saved-bg); color: var(--saved-fg); border: 1px solid var(--saved-border); }
+    .type-tag.fail { background: var(--warm-bg); color: var(--warm); border-color: var(--warm-border); }
+    .type-tag.muted { background: var(--surface-2); color: var(--muted); border-color: var(--border); }
+    .icon-btn { flex-shrink: 0; width: 32px; height: 32px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); cursor: pointer; font-size: 15px; line-height: 1; color: var(--muted); }
+    .empty { text-align: center; padding: 26px 16px; color: var(--muted); font-size: 13px; background: var(--card); border: 1px dashed var(--border); border-radius: 14px; line-height: 1.7; }
+    .goal-mini { width: 100%; text-align: left; border: 1px solid var(--border); border-radius: 15px; background: var(--card); padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; cursor: pointer; box-shadow: var(--shadow); }
+    .goal-mini-empty { flex-direction: row; align-items: center; justify-content: space-between; color: var(--accent-ink); font-size: 13px; font-weight: 700; }
     .goal-mini-line { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 800; }
     .goal-mini-line .goal-mini-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .goal-mini-pct { color: var(--accent-dark); font-size: 12px; white-space: nowrap; }
-    .goal-mini-bar { height: 7px; border-radius: 99px; background: #d1fae5; overflow: hidden; }
-    .goal-mini-bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #34d399, #059669); }
+    .goal-mini-pct { color: var(--accent-ink); font-size: 12px; white-space: nowrap; }
+    .goal-mini-bar { height: 7px; border-radius: 99px; background: var(--ring-track); overflow: hidden; }
+    .goal-mini-bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--accent), var(--accent-dark)); }
     .goal-mini-foot { display: flex; justify-content: space-between; color: var(--muted); font-size: 11.5px; gap: 8px; }
-    .tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: flex; justify-content: space-around; align-items: flex-start; padding: 5px 8px calc(5px + env(safe-area-inset-bottom, 0px)); background: rgba(255, 255, 255, 0.96); border-top: 1px solid rgba(16, 185, 129, 0.16); box-shadow: 0 -4px 20px rgba(15, 23, 42, 0.06); backdrop-filter: blur(12px); }
+    .tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: flex; justify-content: space-around; align-items: flex-start; padding: 5px 8px calc(5px + env(safe-area-inset-bottom, 0px)); background: var(--tabbar-bg); border-top: 1px solid var(--tabbar-border); box-shadow: 0 -4px 20px rgba(15, 23, 42, 0.06); backdrop-filter: blur(12px); }
     .tab { flex: 1; max-width: 140px; background: none; border: 0; padding: 2px 0; display: flex; flex-direction: column; align-items: center; gap: 1px; color: var(--muted); font-size: 11px; font-weight: 600; cursor: pointer; }
     .tab-ico { width: 38px; height: 27px; border-radius: 12px; display: grid; place-items: center; }
     .tab-ico svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-    .tab.active { color: var(--accent-dark); font-weight: 800; }
-    .tab.active .tab-ico { background: #d1fae5; }
+    .tab.active { color: var(--accent-ink); font-weight: 800; }
+    .tab.active .tab-ico { background: var(--tab-active-bg); }
     body.keyboard-open .tabbar { display: none; }
     .page-head { display: flex; justify-content: space-between; align-items: baseline; padding: 2px 4px; }
     .page-head h2 { margin: 0; font-size: 22px; letter-spacing: -0.3px; }
     .page-head span { color: var(--muted); font-size: 12px; }
-    .goal-card { background: linear-gradient(145deg, #ffffff, #effdf5); border: 1px solid var(--border); border-radius: 20px; padding: 15px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 9px; }
-    .goal-card.reached { background: linear-gradient(145deg, #059669, #10b981); color: #fff; border-color: #059669; }
+    .goal-card { background: var(--hero-bg); border: 1px solid var(--border); border-radius: 20px; padding: 15px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 9px; }
+    .goal-card.reached { background: var(--reached-bg); color: var(--reached-fg); border-color: var(--accent-dark); }
     .goal-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .goal-label { color: var(--accent-dark); font-size: 12px; font-weight: 700; }
-    .goal-card.reached .goal-label { color: #d1fae5; }
-    .goal-status { font-size: 11px; padding: 3px 8px; border-radius: 999px; background: #e9fbf1; color: #047857; font-weight: 700; border: 1px solid #a7f3d0; }
-    .goal-card.reached .goal-status { background: rgba(255, 255, 255, 0.18); color: #fff; border-color: rgba(255, 255, 255, 0.35); }
+    .goal-label { color: var(--accent-ink); font-size: 12px; font-weight: 700; }
+    .goal-card.reached .goal-label { color: var(--reached-muted); }
+    .goal-status { font-size: 11px; padding: 3px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-ink); font-weight: 700; border: 1px solid var(--border); }
+    .goal-card.reached .goal-status { background: rgba(255, 255, 255, 0.18); color: var(--reached-fg); border-color: rgba(255, 255, 255, 0.35); }
     .goal-name { margin: 0; font-size: 25px; font-weight: 900; line-height: 1.25; letter-spacing: -0.4px; overflow-wrap: anywhere; }
     .goal-progress { display: flex; align-items: center; gap: 13px; }
-    .goal-ring { width: 108px; height: 108px; flex: 0 0 108px; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(var(--accent) calc(var(--pct) * 1%), #d6f0e3 0); }
-    .goal-card.reached .goal-ring { background: conic-gradient(#ffffff calc(var(--pct) * 1%), rgba(255, 255, 255, 0.25) 0); }
-    .goal-ring-inner { width: 84px; height: 84px; border-radius: 50%; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; }
+    .goal-ring { width: 108px; height: 108px; flex: 0 0 108px; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(var(--accent) calc(var(--pct) * 1%), var(--ring-track) 0); }
+    .goal-card.reached .goal-ring { background: conic-gradient(var(--reached-fg) calc(var(--pct) * 1%), rgba(255, 255, 255, 0.25) 0); }
+    .goal-ring-inner { width: 84px; height: 84px; border-radius: 50%; background: var(--ring-inner-bg); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; }
     .goal-ring-inner b { font-size: 27px; font-weight: 900; line-height: 1; color: var(--text); }
     .goal-ring-inner span { font-size: 10px; color: var(--muted); }
     .goal-nums { flex: 1; min-width: 0; }
@@ -153,50 +201,50 @@
     .goal-target { margin-top: 2px; }
     .goal-start { margin-top: 3px; line-height: 1.35; }
     .goal-remaining { display: inline-block; margin-top: 5px; padding: 3px 8px; border-radius: 8px; background: var(--warm-bg); color: var(--warm); font-size: 14px; font-weight: 800; }
-    .goal-card.reached .goal-remaining { background: rgba(255, 255, 255, 0.18); color: #fff; }
-    .goal-card.reached .goal-quiet, .goal-card.reached .goal-target, .goal-card.reached .goal-start { color: #d1fae5; }
+    .goal-card.reached .goal-remaining { background: rgba(255, 255, 255, 0.18); color: var(--reached-fg); }
+    .goal-card.reached .goal-quiet, .goal-card.reached .goal-target, .goal-card.reached .goal-start { color: var(--reached-muted); }
     .goal-card.reached .goal-ring-inner b { color: var(--text); }
-    .goal-formula { text-align: center; color: var(--muted); font-size: 11.5px; border-top: 1px solid rgba(16, 185, 129, 0.14); padding-top: 8px; }
-    .goal-card.reached .goal-formula { color: #d1fae5; border-color: rgba(255, 255, 255, 0.2); }
+    .goal-formula { text-align: center; color: var(--muted); font-size: 11.5px; border-top: 1px solid var(--border); padding-top: 8px; }
+    .goal-card.reached .goal-formula { color: var(--reached-muted); border-color: rgba(255, 255, 255, 0.2); }
     .goal-month-stats { display: flex; gap: 8px; }
-    .goal-month-stats > div { flex: 1; background: #fff; border: 1px solid var(--border); border-radius: 11px; padding: 8px 10px; display: flex; flex-direction: column; gap: 2px; }
+    .goal-month-stats > div { flex: 1; background: var(--card); border: 1px solid var(--border); border-radius: 11px; padding: 8px 10px; display: flex; flex-direction: column; gap: 2px; }
     .goal-month-stats span { font-size: 11px; color: var(--muted); }
-    .goal-month-stats strong { font-size: 17px; color: #064e3b; }
+    .goal-month-stats strong { font-size: 17px; color: var(--hero-amt); }
     .goal-month-stats strong.warm { color: var(--warm); }
     .goal-callout { font-size: 12.5px; line-height: 1.55; padding: 8px 11px; border-radius: 11px; background: var(--warm-bg); color: var(--warm); border: 1px dashed var(--warm-border); }
-    .goal-callout.reached { background: rgba(255, 255, 255, 0.16); color: #fff; border-color: rgba(255, 255, 255, 0.3); }
+    .goal-callout.reached { background: rgba(255, 255, 255, 0.16); color: var(--reached-fg); border-color: rgba(255, 255, 255, 0.3); }
     .goal-actions { display: flex; flex-direction: column; gap: 8px; }
-    .btn-primary { border: 0; border-radius: 13px; background: linear-gradient(135deg, #10b981, #059669); color: #fff; padding: 12px 14px; font-size: 15px; font-weight: 800; cursor: pointer; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25); }
-    .btn-ghost { border: 1px solid var(--border); border-radius: 13px; background: #fff; color: #065f46; padding: 11px 14px; font-size: 14px; font-weight: 700; cursor: pointer; }
-    .link-btn { border: 0; background: transparent; color: var(--accent-dark); font-size: 12px; font-weight: 700; cursor: pointer; padding: 8px 4px; }
+    .btn-primary { border: 0; border-radius: 13px; background: linear-gradient(135deg, var(--accent), var(--accent-dark)); color: var(--btn-fg); padding: 12px 14px; font-size: 15px; font-weight: 800; cursor: pointer; box-shadow: var(--shadow); }
+    .btn-ghost { border: 1px solid var(--border); border-radius: 13px; background: var(--card); color: var(--accent-ink); padding: 11px 14px; font-size: 14px; font-weight: 700; cursor: pointer; }
+    .link-btn { border: 0; background: transparent; color: var(--accent-ink); font-size: 12px; font-weight: 700; cursor: pointer; padding: 8px 4px; }
     .goal-history-wrap { text-align: center; }
-    .goal-empty, .goal-done-card { background: #fff; border: 1px solid var(--border); border-radius: 18px; padding: 18px 16px; display: flex; flex-direction: column; gap: 8px; box-shadow: var(--shadow); }
+    .goal-empty, .goal-done-card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 18px 16px; display: flex; flex-direction: column; gap: 8px; box-shadow: var(--shadow); }
     .goal-empty h3, .goal-done-card h3 { margin: 0; font-size: 18px; }
     .goal-empty p, .goal-done-card p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.7; }
-    .goal-done-amount { font-size: 28px; font-weight: 900; color: var(--accent-dark); }
+    .goal-done-amount { font-size: 28px; font-weight: 900; color: var(--accent-ink); }
     .month-switch { display: flex; justify-content: space-between; align-items: center; padding: 0 4px; }
-    .month-arrow { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--border); background: #fff; color: var(--accent-dark); font-size: 22px; line-height: 1; cursor: pointer; }
+    .month-arrow { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--border); background: var(--card); color: var(--accent-ink); font-size: 22px; line-height: 1; cursor: pointer; }
     .month-arrow:disabled { opacity: 0.3; cursor: default; }
     .month-center { display: flex; align-items: center; gap: 8px; }
     .month-title { font-size: 19px; font-weight: 800; }
-    .month-badge { font-size: 10px; padding: 2px 6px; border-radius: 999px; background: #d1fae5; color: #047857; font-weight: 700; }
-    .month-now { border: 0; background: transparent; color: var(--accent-dark); font-size: 11px; cursor: pointer; text-decoration: underline; }
+    .month-badge { font-size: 10px; padding: 2px 6px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-ink); font-weight: 700; }
+    .month-now { border: 0; background: transparent; color: var(--accent-ink); font-size: 11px; cursor: pointer; text-decoration: underline; }
     .compare-line { display: flex; justify-content: space-between; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; flex-wrap: wrap; }
-    .compare-line b { color: #047857; font-weight: 700; }
+    .compare-line b { color: var(--saved-fg); font-weight: 700; }
     .compare-line .down { color: var(--warm); }
-    .compare-line .pct { color: #047857; font-weight: 800; }
+    .compare-line .pct { color: var(--saved-fg); font-weight: 800; }
     .compare-line .pct.down { color: var(--warm); }
     .trend-card { padding: 13px 12px 10px; }
     .trend-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
     .trend-head h3 { margin: 0; font-size: 13px; }
     .trend-head span { font-size: 10px; color: var(--muted); }
     .trend-chart { position: relative; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2px; margin-top: 9px; }
-    .trend-chart:after { content: ""; position: absolute; left: 0; right: 0; top: 58px; border-top: 1px dashed #cde5d8; pointer-events: none; }
+    .trend-chart:after { content: ""; position: absolute; left: 0; right: 0; top: 58px; border-top: 1px dashed var(--trend-zero-line); pointer-events: none; }
     .trend-col { display: grid; grid-template-rows: 58px 26px 18px; justify-items: stretch; min-width: 0; }
     .trend-top, .trend-bottom { position: relative; width: 100%; height: 100%; }
-    .trend-bar { position: absolute; display: block; left: 50%; transform: translateX(-50%); width: 21px; background: linear-gradient(180deg, #34d399, #90e2bd); border-radius: 5px 5px 2px 2px; bottom: 0; }
-    .trend-bar.neg { background: linear-gradient(180deg, #fdba74, #fed7aa); border-radius: 2px 2px 5px 5px; top: 0; bottom: auto; }
-    .trend-val { position: absolute; left: 50%; transform: translateX(-50%); font-size: 9px; color: #047857; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .trend-bar { position: absolute; display: block; left: 50%; transform: translateX(-50%); width: 21px; background: var(--bar-pos-bg); border-radius: 5px 5px 2px 2px; bottom: 0; }
+    .trend-bar.neg { background: var(--bar-neg-bg); border-radius: 2px 2px 5px 5px; top: 0; bottom: auto; }
+    .trend-val { position: absolute; left: 50%; transform: translateX(-50%); font-size: 9px; color: var(--saved-fg); white-space: nowrap; font-variant-numeric: tabular-nums; }
     .trend-val.neg { color: var(--warm); }
     .trend-val.zero { bottom: 3px; color: var(--muted); }
     .trend-month { align-self: end; text-align: center; font-size: 10px; color: var(--muted); }
@@ -204,46 +252,46 @@
     .day-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 3px 4px 0; color: var(--muted); font-size: 12px; font-weight: 700; }
     .day-head b { color: var(--text); font-weight: 800; }
     .day-head .neg { color: var(--warm); }
-    .overlay { display: none; position: fixed; inset: 0; z-index: 60; background: rgba(15, 23, 42, 0.45); }
+    .overlay { display: none; position: fixed; inset: 0; z-index: 60; background: rgba(15, 23, 42, 0.55); }
     .overlay.show { display: flex; }
     .overlay.sheet-overlay { align-items: flex-end; justify-content: center; top: var(--vvtop, 0px); bottom: auto; height: var(--vvh, 100dvh); }
     .overlay.modal-overlay { align-items: center; justify-content: center; padding: calc(14px + env(safe-area-inset-top, 0px)) calc(14px + env(safe-area-inset-right, 0px)) calc(14px + env(safe-area-inset-bottom, 0px)) calc(14px + env(safe-area-inset-left, 0px)); overflow-y: auto; }
-    .sheet { width: min(560px, 100%); max-height: calc(var(--vvh, 100dvh) - 12px); overflow-y: auto; background: #fff; border-radius: 26px 26px 0 0; padding: 7px 16px calc(16px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -12px 40px rgba(15, 23, 42, 0.18); display: flex; flex-direction: column; gap: 11px; }
-    .sheet-handle { width: 38px; height: 4px; border-radius: 99px; background: #d7e6dd; margin: 0 auto 2px; flex-shrink: 0; }
+    .sheet { width: min(560px, 100%); max-height: calc(var(--vvh, 100dvh) - 12px); overflow-y: auto; background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 26px 26px 0 0; padding: 7px 16px calc(16px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -12px 40px rgba(15, 23, 42, 0.18); display: flex; flex-direction: column; gap: 11px; }
+    .sheet-handle { width: 38px; height: 4px; border-radius: 99px; background: var(--sheet-handle); margin: 0 auto 2px; flex-shrink: 0; }
     .sheet-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
     .sheet-head h3 { margin: 0; font-size: 19px; }
     .sheet-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
-    .close-x { width: 32px; height: 32px; border-radius: 50%; border: 0; background: #eff8f3; color: #527064; font-size: 20px; line-height: 1; cursor: pointer; flex-shrink: 0; }
+    .close-x { width: 32px; height: 32px; border-radius: 50%; border: 0; background: var(--close-bg); color: var(--close-fg); font-size: 20px; line-height: 1; cursor: pointer; flex-shrink: 0; }
     .field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 700; color: var(--muted); flex: 1; min-width: 0; }
     .field input { color: var(--text); font-weight: 500; }
     .field-row { display: flex; gap: 8px; }
     .field-row .field { width: 50%; }
     .sheet .btn-primary { width: 100%; }
     .center-hint { text-align: center; font-size: 11px; color: var(--muted); line-height: 1.5; }
-    .link-danger { border: 0; background: transparent; color: #b91c1c; font-size: 12px; font-weight: 700; text-align: left; padding: 4px 0; cursor: pointer; }
-    .dialog { width: min(440px, 100%); max-height: 90dvh; overflow-y: auto; background: #fff; border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 11px; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.22); }
+    .link-danger { border: 0; background: transparent; color: var(--danger-fg); font-size: 12px; font-weight: 700; text-align: left; padding: 4px 0; cursor: pointer; }
+    .dialog { width: min(440px, 100%); max-height: 90dvh; overflow-y: auto; background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 11px; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28); }
     .dialog h3 { margin: 0; font-size: 18px; }
-    .dialog textarea { width: 100%; height: 110px; resize: vertical; border-radius: 10px; border: 1px solid var(--border); padding: 8px; font-size: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background: #f9fefb; outline: none; }
+    .dialog textarea { width: 100%; height: 110px; resize: vertical; border-radius: 10px; border: 1px solid var(--border); padding: 8px; font-size: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--input-bg); color: var(--text); outline: none; }
     .backup-dialog { width: min(470px, 100%); }
     .dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .soft-card { background: #f9fefb; border: 1px solid var(--border); border-radius: 13px; padding: 10px; display: flex; flex-direction: column; gap: 6px; }
+    .soft-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 13px; padding: 10px; display: flex; flex-direction: column; gap: 6px; }
     .block-title { font-size: 14px; font-weight: 800; }
     .small { font-size: 11.5px; line-height: 1.55; color: var(--muted); }
     .btn-row { display: flex; gap: 7px; justify-content: flex-end; flex-wrap: wrap; }
-    .btn-small { border: 1px solid var(--border); border-radius: 10px; padding: 7px 11px; background: #fff; font-size: 12px; cursor: pointer; font-weight: 600; }
-    .btn-small.ok { background: var(--accent); border-color: var(--accent); color: #fff; }
-    .btn-small.danger { color: #b91c1c; border-color: #fecaca; }
-    .snapshot-item { border: 1px solid var(--border); border-radius: 12px; padding: 8px 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #fff; margin-bottom: 6px; }
+    .btn-small { border: 1px solid var(--border); border-radius: 10px; padding: 7px 11px; background: var(--card); color: var(--text); font-size: 12px; cursor: pointer; font-weight: 600; }
+    .btn-small.ok { background: var(--accent-dark); border-color: var(--accent-dark); color: var(--btn-fg); }
+    .btn-small.danger { color: var(--danger-fg); border-color: var(--danger-border); }
+    .snapshot-item { border: 1px solid var(--border); border-radius: 12px; padding: 8px 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--card); margin-bottom: 6px; }
     .snapshot-main { min-width: 0; }
     .snapshot-title { font-size: 12.5px; font-weight: 700; }
-    .snapshot-title .mini-badge { font-size: 10px; color: #047857; background: #d1fae5; border-radius: 999px; padding: 1px 5px; margin-left: 4px; }
-    .import-preview { border-radius: 12px; padding: 9px 10px; font-size: 12px; line-height: 1.6; background: #effaf4; border: 1px solid #a7f3d0; color: #065f46; }
-    .import-preview.error { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
+    .snapshot-title .mini-badge { font-size: 10px; color: var(--accent-ink); background: var(--accent-soft); border-radius: 999px; padding: 1px 5px; margin-left: 4px; }
+    .import-preview { border-radius: 12px; padding: 9px 10px; font-size: 12px; line-height: 1.6; background: var(--saved-bg); border: 1px solid var(--saved-border); color: var(--saved-fg); }
+    .import-preview.error { background: var(--danger-bg); border-color: var(--danger-border); color: var(--danger-fg); }
     .preview-stats { display: flex; gap: 6px; flex-wrap: wrap; margin: 5px 0; }
-    .preview-stat { background: rgba(255,255,255,0.75); border-radius: 8px; padding: 3px 7px; font-weight: 700; }
+    .preview-stat { background: var(--card); color: var(--text); border-radius: 8px; padding: 3px 7px; font-weight: 700; }
     .option-grid { display: flex; flex-direction: column; gap: 6px; }
-    .option-card { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 7px; border: 1px solid var(--border); border-radius: 12px; padding: 8px 10px; font-size: 12px; font-weight: 700; background: #fff; cursor: pointer; }
-    .option-card:has(input:checked) { border-color: var(--accent); background: #f0fdf4; }
+    .option-card { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 7px; border: 1px solid var(--border); border-radius: 12px; padding: 8px 10px; font-size: 12px; font-weight: 700; background: var(--card); color: var(--text); cursor: pointer; }
+    .option-card:has(input:checked) { border-color: var(--accent); background: var(--option-checked-bg); }
     .option-card input { accent-color: var(--accent-dark); margin: 0; }
     .option-card small { flex-basis: 100%; font-weight: 400; color: var(--muted); font-size: 10.5px; }
     .option-card .opt-right { margin-left: auto; font-size: 11px; color: var(--muted); font-weight: 500; }
@@ -252,15 +300,27 @@
     .start-time-row input { width: 190px; font-size: 12px; padding: 5px 8px; min-height: 34px; }
     .section-note { font-size: 11px; color: var(--muted); line-height: 1.6; }
     .goal-form-title { margin: 0; font-size: 18px; }
-    .toast { position: fixed; left: 50%; bottom: calc(66px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 100; max-width: calc(100vw - 28px); border-radius: 13px; background: rgba(15, 40, 30, 0.94); color: #fff; padding: 10px 13px; font-size: 13px; display: flex; align-items: center; gap: 12px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25); }
-    .toast button { border: 0; background: transparent; color: #6ee7b7; font-weight: 800; font-size: 13px; cursor: pointer; padding: 2px 0; white-space: nowrap; }
+    .toast { position: fixed; left: 50%; bottom: calc(66px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 100; max-width: calc(100vw - 28px); border-radius: 13px; background: var(--toast-bg); color: var(--toast-fg); padding: 10px 13px; font-size: 13px; display: flex; align-items: center; gap: 12px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25); }
+    .toast button { border: 0; background: transparent; color: var(--toast-action-fg); font-weight: 800; font-size: 13px; cursor: pointer; padding: 2px 0; white-space: nowrap; }
     .toast-main { min-width: 0; line-height: 1.45; }
     .toast { --toast-y: 0px; }
     .overlay .toast { z-index: 110; }
     .backup-list { display: flex; flex-direction: column; gap: 2px; }
-    .history-item { border: 1px solid var(--border); border-radius: 12px; padding: 9px 11px; display: flex; flex-direction: column; gap: 3px; }
+    .history-item { border: 1px solid var(--border); border-radius: 12px; padding: 9px 11px; display: flex; flex-direction: column; gap: 3px; background: var(--card); }
     .history-item b { font-size: 14px; }
     .history-item span { color: var(--muted); font-size: 11.5px; }
+    .theme-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .theme-opt { display: flex; align-items: center; gap: 9px; padding: 10px; border-radius: 13px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); text-align: left; cursor: pointer; }
+    .theme-opt.active { border-color: var(--accent-dark); box-shadow: 0 0 0 2px var(--accent); background: var(--option-checked-bg); }
+    .theme-swatch { width: 26px; height: 26px; border-radius: 50%; flex-shrink: 0; border: 2px solid rgba(128, 128, 128, 0.25); }
+    .theme-meta { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+    .theme-meta b { font-size: 13px; }
+    .theme-meta span { font-size: 11px; color: var(--muted); }
+    .seg-group { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+    .seg-opt { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 10px; border-radius: 11px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-size: 13px; font-weight: 700; cursor: pointer; }
+    .seg-opt:has(input:checked) { border-color: var(--accent-dark); background: var(--option-checked-bg); color: var(--accent-ink); }
+    .seg-opt input { accent-color: var(--accent-dark); margin: 0; }
+    .guard-callout { background: var(--warm-bg); color: var(--warm); border: 1px dashed var(--warm-border); border-radius: 12px; padding: 10px 12px; font-size: 13px; line-height: 1.6; }
     .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
     @media (min-width: 680px) {
       .sheet { border-radius: 26px; margin-bottom: 10px; }
@@ -283,6 +343,7 @@
       <span class="brand-sub">忍住没买 = 精神消费 + 钱还在兜里</span>
     </button>
     <div class="head-actions">
+      <button type="button" class="hbtn" id="themeBtn" aria-label="切换主题色">主题</button>
       <button type="button" class="hbtn" id="backupBtn">备份</button>
     </div>
   </header>
@@ -307,7 +368,7 @@
       <section class="card">
         <input type="text" id="quickInput" placeholder="一句话记：如 蜜雪冰城奶茶 8块" autocomplete="off" autocapitalize="off" spellcheck="false" />
         <div class="note-row">
-          <input type="text" id="noteInput" placeholder="备注（可选：当喝过了 / 忍住没点）" autocomplete="off" autocapitalize="off" spellcheck="false" />
+          <input type="text" id="noteInput" placeholder="备注（可选）" autocomplete="off" autocapitalize="off" spellcheck="false" />
           <button type="button" class="save-btn" id="saveBtn">✅ 省下了</button>
           <button type="button" class="fail-btn" id="failBtn">− 没忍住</button>
         </div>
@@ -355,6 +416,8 @@
   <div class="overlay modal-overlay" id="backupOverlay" aria-hidden="true"></div>
   <div class="overlay modal-overlay" id="goalHistoryOverlay" aria-hidden="true"></div>
   <div class="overlay modal-overlay" id="renameOverlay" aria-hidden="true"></div>
+  <div class="overlay modal-overlay" id="themeOverlay" aria-hidden="true"></div>
+  <div class="overlay modal-overlay" id="guardOverlay" aria-hidden="true"></div>
 
   <div class="toast" id="undoToast" hidden role="status" aria-live="polite">
     <span class="toast-main" id="undoToastText"></span>
@@ -369,8 +432,427 @@
     "use strict";
 
     const LS_KEY = "guian_save_today_v1";
+    const THEME_LS_KEY = "guian_save_today_theme_v1";
     const STORE_VERSION = 2;
     const $ = (id) => document.getElementById(id);
+
+    const THEMES = {
+      mint: {
+        id: "mint",
+        name: "默认绿",
+        desc: "经典薄荷奶茶",
+        swatch: "linear-gradient(135deg, #059669, #10b981)",
+        statusBar: "#059669",
+        navBar: "#F4FBF7",
+        lightStatus: false,
+        lightNav: true,
+        vars: {
+          "--bg": "#f4fbf7",
+          "--body-bg": "linear-gradient(180deg, #ecfdf5 0%, #f4fbf7 35%, #f8fafc 100%)",
+          "--card": "#ffffff",
+          "--surface-2": "#f9fefb",
+          "--border": "rgba(16, 185, 129, 0.22)",
+          "--accent": "#10b981",
+          "--accent-dark": "#059669",
+          "--btn-fg": "#ffffff",
+          "--accent-soft": "#d1fae5",
+          "--accent-ink": "#047857",
+          "--header-bg": "linear-gradient(135deg, #059669, #10b981)",
+          "--header-fg": "#ffffff",
+          "--header-border": "none",
+          "--header-btn-bg": "rgba(255, 255, 255, 0.16)",
+          "--header-btn-border": "rgba(255, 255, 255, 0.35)",
+          "--header-shadow": "0 4px 16px rgba(5, 150, 105, 0.18)",
+          "--hero-bg": "linear-gradient(135deg, #ffffff 0%, #ecfdf5 100%)",
+          "--hero-amt": "#064e3b",
+          "--hero-hint-bg": "rgba(16, 185, 129, 0.1)",
+          "--hero-hint-fg": "#047857",
+          "--saved-bg": "#dcfce7",
+          "--saved-fg": "#047857",
+          "--saved-border": "#a7f3d0",
+          "--text": "#163026",
+          "--muted": "#5b756a",
+          "--warm": "#b45309",
+          "--warm-bg": "#fff7ed",
+          "--warm-border": "#fed7aa",
+          "--fail-card-bg": "#fffaf5",
+          "--fail-card-border": "#fde6cc",
+          "--chip-bg": "#f0fdf4",
+          "--chip-fg": "#065f46",
+          "--chip-active-bg": "#dcfce7",
+          "--input-bg": "#f9fefb",
+          "--input-focus-bg": "#ffffff",
+          "--tabbar-bg": "rgba(255, 255, 255, 0.96)",
+          "--tabbar-border": "rgba(16, 185, 129, 0.16)",
+          "--tab-active-bg": "#d1fae5",
+          "--ring-track": "#d6f0e3",
+          "--ring-inner-bg": "#ffffff",
+          "--reached-bg": "linear-gradient(145deg, #059669, #10b981)",
+          "--reached-fg": "#ffffff",
+          "--reached-muted": "#d1fae5",
+          "--bar-pos-bg": "linear-gradient(180deg, #34d399, #90e2bd)",
+          "--bar-neg-bg": "linear-gradient(180deg, #fdba74, #fed7aa)",
+          "--trend-zero-line": "#cde5d8",
+          "--sheet-handle": "#d7e6dd",
+          "--close-bg": "#eff8f3",
+          "--close-fg": "#527064",
+          "--option-checked-bg": "#f0fdf4",
+          "--danger-fg": "#b91c1c",
+          "--danger-bg": "#fef2f2",
+          "--danger-border": "#fecaca",
+          "--toast-bg": "rgba(15, 40, 30, 0.94)",
+          "--toast-fg": "#ffffff",
+          "--toast-action-fg": "#6ee7b7",
+          "--shadow": "0 8px 24px rgba(16, 185, 129, 0.08)",
+        },
+      },
+      deepseek: {
+        id: "deepseek",
+        name: "DS 蓝",
+        desc: "DeepSeek 鲸蓝",
+        swatch: "linear-gradient(135deg, #2563eb, #4d6bfe)",
+        statusBar: "#2563EB",
+        navBar: "#F3F7FF",
+        lightStatus: false,
+        lightNav: true,
+        vars: {
+          "--bg": "#f3f7ff",
+          "--body-bg": "linear-gradient(180deg, #e8f0ff 0%, #f3f7ff 38%, #f8fafc 100%)",
+          "--card": "#ffffff",
+          "--surface-2": "#f6f9ff",
+          "--border": "rgba(77, 107, 254, 0.22)",
+          "--accent": "#4d6bfe",
+          "--accent-dark": "#2563eb",
+          "--btn-fg": "#ffffff",
+          "--accent-soft": "#dbeafe",
+          "--accent-ink": "#1d4ed8",
+          "--header-bg": "linear-gradient(135deg, #2563eb, #4d6bfe)",
+          "--header-fg": "#ffffff",
+          "--header-border": "none",
+          "--header-btn-bg": "rgba(255, 255, 255, 0.18)",
+          "--header-btn-border": "rgba(255, 255, 255, 0.36)",
+          "--header-shadow": "0 4px 16px rgba(37, 99, 235, 0.22)",
+          "--hero-bg": "linear-gradient(135deg, #ffffff 0%, #eef4ff 100%)",
+          "--hero-amt": "#172554",
+          "--hero-hint-bg": "rgba(77, 107, 254, 0.1)",
+          "--hero-hint-fg": "#1e40af",
+          "--saved-bg": "#dcfce7",
+          "--saved-fg": "#047857",
+          "--saved-border": "#86efac",
+          "--text": "#0f1e3d",
+          "--muted": "#4e6288",
+          "--warm": "#b45309",
+          "--warm-bg": "#fff7ed",
+          "--warm-border": "#fed7aa",
+          "--fail-card-bg": "#fffaf5",
+          "--fail-card-border": "#fde6cc",
+          "--chip-bg": "#eff6ff",
+          "--chip-fg": "#1e40af",
+          "--chip-active-bg": "#dbeafe",
+          "--input-bg": "#f7faff",
+          "--input-focus-bg": "#ffffff",
+          "--tabbar-bg": "rgba(255, 255, 255, 0.96)",
+          "--tabbar-border": "rgba(77, 107, 254, 0.16)",
+          "--tab-active-bg": "#dbeafe",
+          "--ring-track": "#dbeafe",
+          "--ring-inner-bg": "#ffffff",
+          "--reached-bg": "linear-gradient(145deg, #2563eb, #4d6bfe)",
+          "--reached-fg": "#ffffff",
+          "--reached-muted": "#dbeafe",
+          "--bar-pos-bg": "linear-gradient(180deg, #4d6bfe, #93c5fd)",
+          "--bar-neg-bg": "linear-gradient(180deg, #fdba74, #fed7aa)",
+          "--trend-zero-line": "#c7d7fe",
+          "--sheet-handle": "#cbd5e1",
+          "--close-bg": "#eff6ff",
+          "--close-fg": "#475569",
+          "--option-checked-bg": "#eff6ff",
+          "--danger-fg": "#b91c1c",
+          "--danger-bg": "#fef2f2",
+          "--danger-border": "#fecaca",
+          "--toast-bg": "rgba(15, 30, 61, 0.94)",
+          "--toast-fg": "#ffffff",
+          "--toast-action-fg": "#93c5fd",
+          "--shadow": "0 8px 24px rgba(37, 99, 235, 0.09)",
+        },
+      },
+      gemini: {
+        id: "gemini",
+        name: "Gemini 紫",
+        desc: "汐宝星海紫",
+        swatch: "linear-gradient(135deg, #6d28d9, #8b5cf6)",
+        statusBar: "#6D28D9",
+        navBar: "#F7F5FF",
+        lightStatus: false,
+        lightNav: true,
+        vars: {
+          "--bg": "#f7f5ff",
+          "--body-bg": "linear-gradient(180deg, #f3e8ff 0%, #f7f5ff 38%, #faf9ff 100%)",
+          "--card": "#ffffff",
+          "--surface-2": "#f9f7ff",
+          "--border": "rgba(139, 92, 246, 0.22)",
+          "--accent": "#8b5cf6",
+          "--accent-dark": "#6d28d9",
+          "--btn-fg": "#ffffff",
+          "--accent-soft": "#ede9fe",
+          "--accent-ink": "#5b21b6",
+          "--header-bg": "linear-gradient(135deg, #6d28d9, #4f46e5)",
+          "--header-fg": "#ffffff",
+          "--header-border": "none",
+          "--header-btn-bg": "rgba(255, 255, 255, 0.18)",
+          "--header-btn-border": "rgba(255, 255, 255, 0.36)",
+          "--header-shadow": "0 4px 16px rgba(109, 40, 217, 0.22)",
+          "--hero-bg": "linear-gradient(135deg, #ffffff 0%, #f3e8ff 100%)",
+          "--hero-amt": "#3b0764",
+          "--hero-hint-bg": "rgba(139, 92, 246, 0.11)",
+          "--hero-hint-fg": "#5b21b6",
+          "--saved-bg": "#dcfce7",
+          "--saved-fg": "#047857",
+          "--saved-border": "#86efac",
+          "--text": "#241744",
+          "--muted": "#64548b",
+          "--warm": "#b45309",
+          "--warm-bg": "#fff7ed",
+          "--warm-border": "#fed7aa",
+          "--fail-card-bg": "#fffaf5",
+          "--fail-card-border": "#fde6cc",
+          "--chip-bg": "#f5f3ff",
+          "--chip-fg": "#5b21b6",
+          "--chip-active-bg": "#ede9fe",
+          "--input-bg": "#faf8ff",
+          "--input-focus-bg": "#ffffff",
+          "--tabbar-bg": "rgba(255, 255, 255, 0.96)",
+          "--tabbar-border": "rgba(139, 92, 246, 0.18)",
+          "--tab-active-bg": "#ede9fe",
+          "--ring-track": "#e9d5ff",
+          "--ring-inner-bg": "#ffffff",
+          "--reached-bg": "linear-gradient(145deg, #6d28d9, #4f46e5)",
+          "--reached-fg": "#ffffff",
+          "--reached-muted": "#ede9fe",
+          "--bar-pos-bg": "linear-gradient(180deg, #8b5cf6, #c4b5fd)",
+          "--bar-neg-bg": "linear-gradient(180deg, #fdba74, #fed7aa)",
+          "--trend-zero-line": "#ddd6fe",
+          "--sheet-handle": "#d8b4fe",
+          "--close-bg": "#f5f3ff",
+          "--close-fg": "#5b21b6",
+          "--option-checked-bg": "#f5f3ff",
+          "--danger-fg": "#b91c1c",
+          "--danger-bg": "#fef2f2",
+          "--danger-border": "#fecaca",
+          "--toast-bg": "rgba(36, 23, 68, 0.95)",
+          "--toast-fg": "#ffffff",
+          "--toast-action-fg": "#c4b5fd",
+          "--shadow": "0 8px 24px rgba(109, 40, 217, 0.09)",
+        },
+      },
+      gpt: {
+        id: "gpt",
+        name: "GPT 白",
+        desc: "极简纯白高对比",
+        swatch: "linear-gradient(135deg, #ffffff, #e4e4e7)",
+        statusBar: "#FFFFFF",
+        navBar: "#FFFFFF",
+        lightStatus: true,
+        lightNav: true,
+        vars: {
+          "--bg": "#f7f7f8",
+          "--body-bg": "#f7f7f8",
+          "--card": "#ffffff",
+          "--surface-2": "#f4f4f5",
+          "--border": "#e4e4e7",
+          "--accent": "#27272a",
+          "--accent-dark": "#18181b",
+          "--btn-fg": "#ffffff",
+          "--accent-soft": "#f4f4f5",
+          "--accent-ink": "#18181b",
+          "--header-bg": "#ffffff",
+          "--header-fg": "#18181b",
+          "--header-border": "1px solid #e4e4e7",
+          "--header-btn-bg": "#f4f4f5",
+          "--header-btn-border": "#d4d4d8",
+          "--header-shadow": "0 2px 10px rgba(0, 0, 0, 0.04)",
+          "--hero-bg": "#ffffff",
+          "--hero-amt": "#09090b",
+          "--hero-hint-bg": "#f4f4f5",
+          "--hero-hint-fg": "#3f3f46",
+          "--saved-bg": "#ecfdf5",
+          "--saved-fg": "#047857",
+          "--saved-border": "#a7f3d0",
+          "--text": "#18181b",
+          "--muted": "#52525b",
+          "--warm": "#b45309",
+          "--warm-bg": "#fff7ed",
+          "--warm-border": "#fed7aa",
+          "--fail-card-bg": "#fffaf5",
+          "--fail-card-border": "#fde6cc",
+          "--chip-bg": "#f4f4f5",
+          "--chip-fg": "#27272a",
+          "--chip-active-bg": "#e4e4e7",
+          "--input-bg": "#fafafa",
+          "--input-focus-bg": "#ffffff",
+          "--tabbar-bg": "rgba(255, 255, 255, 0.98)",
+          "--tabbar-border": "#e4e4e7",
+          "--tab-active-bg": "#e4e4e7",
+          "--ring-track": "#e4e4e7",
+          "--ring-inner-bg": "#ffffff",
+          "--reached-bg": "linear-gradient(145deg, #18181b, #27272a)",
+          "--reached-fg": "#ffffff",
+          "--reached-muted": "#d4d4d8",
+          "--bar-pos-bg": "linear-gradient(180deg, #18181b, #71717a)",
+          "--bar-neg-bg": "linear-gradient(180deg, #f59e0b, #fcd34d)",
+          "--trend-zero-line": "#d4d4d8",
+          "--sheet-handle": "#d4d4d8",
+          "--close-bg": "#f4f4f5",
+          "--close-fg": "#27272a",
+          "--option-checked-bg": "#f4f4f5",
+          "--danger-fg": "#b91c1c",
+          "--danger-bg": "#fef2f2",
+          "--danger-border": "#fecaca",
+          "--toast-bg": "#18181b",
+          "--toast-fg": "#ffffff",
+          "--toast-action-fg": "#6ee7b7",
+          "--shadow": "0 4px 18px rgba(0, 0, 0, 0.05)",
+        },
+      },
+      claude: {
+        id: "claude",
+        name: "Claude 橙",
+        desc: "暖纸陶土橙",
+        swatch: "linear-gradient(135deg, #c25938, #d97757)",
+        statusBar: "#C25938",
+        navBar: "#FAF6F0",
+        lightStatus: false,
+        lightNav: true,
+        vars: {
+          "--bg": "#faf6f0",
+          "--body-bg": "linear-gradient(180deg, #fdf3ea 0%, #faf6f0 40%, #f8f5ef 100%)",
+          "--card": "#fffdf9",
+          "--surface-2": "#f8efe6",
+          "--border": "rgba(217, 119, 87, 0.25)",
+          "--accent": "#d97757",
+          "--accent-dark": "#b84d2b",
+          "--btn-fg": "#ffffff",
+          "--accent-soft": "#fae6d8",
+          "--accent-ink": "#9a3412",
+          "--header-bg": "linear-gradient(135deg, #c25938, #d97757)",
+          "--header-fg": "#ffffff",
+          "--header-border": "none",
+          "--header-btn-bg": "rgba(255, 255, 255, 0.18)",
+          "--header-btn-border": "rgba(255, 255, 255, 0.36)",
+          "--header-shadow": "0 4px 16px rgba(194, 89, 56, 0.2)",
+          "--hero-bg": "linear-gradient(135deg, #fffdf9 0%, #fdf1e6 100%)",
+          "--hero-amt": "#431407",
+          "--hero-hint-bg": "rgba(217, 119, 87, 0.11)",
+          "--hero-hint-fg": "#9a3412",
+          "--saved-bg": "#ecfdf5",
+          "--saved-fg": "#047857",
+          "--saved-border": "#a7f3d0",
+          "--text": "#2d1d14",
+          "--muted": "#755c4e",
+          "--warm": "#be123c",
+          "--warm-bg": "#fff1f2",
+          "--warm-border": "#fecdd3",
+          "--fail-card-bg": "#fff5f7",
+          "--fail-card-border": "#fecdd3",
+          "--chip-bg": "#fdf2e9",
+          "--chip-fg": "#9a3412",
+          "--chip-active-bg": "#fae0cd",
+          "--input-bg": "#fdf8f3",
+          "--input-focus-bg": "#fffdf9",
+          "--tabbar-bg": "rgba(255, 253, 249, 0.96)",
+          "--tabbar-border": "rgba(217, 119, 87, 0.18)",
+          "--tab-active-bg": "#fae6d8",
+          "--ring-track": "#f5d8c7",
+          "--ring-inner-bg": "#fffdf9",
+          "--reached-bg": "linear-gradient(145deg, #c25938, #d97757)",
+          "--reached-fg": "#ffffff",
+          "--reached-muted": "#ffedd5",
+          "--bar-pos-bg": "linear-gradient(180deg, #d97757, #f5b89d)",
+          "--bar-neg-bg": "linear-gradient(180deg, #fb7185, #fda4af)",
+          "--trend-zero-line": "#ebd3c3",
+          "--sheet-handle": "#e6cab7",
+          "--close-bg": "#fae6d8",
+          "--close-fg": "#755c4e",
+          "--option-checked-bg": "#fdf2e9",
+          "--danger-fg": "#be123c",
+          "--danger-bg": "#fff1f2",
+          "--danger-border": "#fecdd3",
+          "--toast-bg": "rgba(45, 29, 20, 0.94)",
+          "--toast-fg": "#fffdf9",
+          "--toast-action-fg": "#fdba74",
+          "--shadow": "0 8px 24px rgba(194, 89, 56, 0.08)",
+        },
+      },
+      grok: {
+        id: "grok",
+        name: "Grok 黑",
+        desc: "暗黑曜石高对比",
+        swatch: "linear-gradient(135deg, #090b0f, #272b36)",
+        statusBar: "#0D0F14",
+        navBar: "#0D0F14",
+        lightStatus: false,
+        lightNav: false,
+        vars: {
+          "--bg": "#07080b",
+          "--body-bg": "#07080b",
+          "--card": "#12151c",
+          "--surface-2": "#1a1e28",
+          "--border": "#2a303d",
+          "--accent": "#e4e4e7",
+          "--accent-dark": "#ffffff",
+          "--btn-fg": "#090b0e",
+          "--accent-soft": "#272b36",
+          "--accent-ink": "#f4f4f5",
+          "--header-bg": "#0d0f14",
+          "--header-fg": "#f4f4f5",
+          "--header-border": "1px solid #262a34",
+          "--header-btn-bg": "#1b1f29",
+          "--header-btn-border": "#323846",
+          "--header-shadow": "0 4px 16px rgba(0, 0, 0, 0.45)",
+          "--hero-bg": "linear-gradient(135deg, #161a23 0%, #10131a 100%)",
+          "--hero-amt": "#ffffff",
+          "--hero-hint-bg": "#1e2430",
+          "--hero-hint-fg": "#d4d4d8",
+          "--saved-bg": "rgba(16, 185, 129, 0.16)",
+          "--saved-fg": "#6ee7b7",
+          "--saved-border": "rgba(52, 211, 153, 0.38)",
+          "--text": "#f4f4f5",
+          "--muted": "#a1a1aa",
+          "--warm": "#fbbf24",
+          "--warm-bg": "rgba(245, 158, 11, 0.16)",
+          "--warm-border": "rgba(251, 191, 36, 0.38)",
+          "--fail-card-bg": "#1b1713",
+          "--fail-card-border": "rgba(251, 191, 36, 0.3)",
+          "--chip-bg": "#1a1e28",
+          "--chip-fg": "#e4e4e7",
+          "--chip-active-bg": "#272b36",
+          "--input-bg": "#181c26",
+          "--input-focus-bg": "#1f2430",
+          "--tabbar-bg": "rgba(13, 15, 20, 0.96)",
+          "--tabbar-border": "#262a34",
+          "--tab-active-bg": "#272b36",
+          "--ring-track": "#262b36",
+          "--ring-inner-bg": "#12151c",
+          "--reached-bg": "linear-gradient(145deg, #1f2430, #12151c)",
+          "--reached-fg": "#ffffff",
+          "--reached-muted": "#d4d4d8",
+          "--bar-pos-bg": "linear-gradient(180deg, #e4e4e7, #71717a)",
+          "--bar-neg-bg": "linear-gradient(180deg, #f59e0b, #b45309)",
+          "--trend-zero-line": "#323846",
+          "--sheet-handle": "#3f4656",
+          "--close-bg": "#272b36",
+          "--close-fg": "#e4e4e7",
+          "--option-checked-bg": "#232836",
+          "--danger-fg": "#fca5a5",
+          "--danger-bg": "rgba(239, 68, 68, 0.16)",
+          "--danger-border": "rgba(248, 113, 113, 0.4)",
+          "--toast-bg": "#272b36",
+          "--toast-fg": "#f4f4f5",
+          "--toast-action-fg": "#6ee7b7",
+          "--shadow": "0 8px 24px rgba(0, 0, 0, 0.42)",
+        },
+      },
+    };
+    const THEME_ORDER = ["mint", "deepseek", "gemini", "gpt", "claude", "grok"];
 
     function round2(n) {
       return Math.round((Number(n) + Number.EPSILON) * 100) / 100;
@@ -468,6 +950,8 @@
         note: typeof e.note === "string" ? e.note.slice(0, 140) : "",
         dayKey,
         ts: new Date(ts).toISOString(),
+        excludeFromGoal: !!e.excludeFromGoal,
+        goalGuardConfirmed: !!e.goalGuardConfirmed,
       };
     }
 
@@ -518,9 +1002,11 @@
     function normalizeLoadedStore(p) {
       if (!p || typeof p !== "object") return null;
       if (!Array.isArray(p.entries)) return null;
+      const theme = typeof p.theme === "string" && THEMES[p.theme] ? p.theme : "";
       return {
         version: STORE_VERSION,
         title: typeof p.title === "string" && p.title.trim() ? p.title.trim().slice(0, 20) : "今日省钱",
+        theme,
         entries: p.entries.map(coerceEntry).filter(Boolean),
         goals: Array.isArray(p.goals) ? p.goals.map(coerceGoal).filter(Boolean) : [],
         snapshots: Array.isArray(p.snapshots) ? p.snapshots.map(coerceSnapshot).filter(Boolean).slice(0, 3) : [],
@@ -541,7 +1027,7 @@
           if (normalized) return normalized;
         } catch {}
       }
-      return { version: STORE_VERSION, title: "今日省钱", entries: [], goals: [], snapshots: [] };
+      return { version: STORE_VERSION, title: "今日省钱", theme: "", entries: [], goals: [], snapshots: [] };
     }
 
     let store = loadStore();
@@ -550,6 +1036,36 @@
     let editingId = null;
     let goalDialog = null;
     let pendingImport = null;
+    let activeThemeId = "mint";
+
+    function resolveInitialTheme() {
+      let lsTheme = "";
+      try { lsTheme = localStorage.getItem(THEME_LS_KEY) || ""; } catch {}
+      if (THEMES[lsTheme]) return lsTheme;
+      if (store.theme && THEMES[store.theme]) return store.theme;
+      return "mint";
+    }
+
+    function applyTheme(themeId, persist = true) {
+      const t = THEMES[themeId] || THEMES.mint;
+      activeThemeId = t.id;
+      const rootStyle = document.documentElement.style;
+      for (const [k, v] of Object.entries(t.vars)) rootStyle.setProperty(k, v);
+      document.documentElement.dataset.theme = t.id;
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute("content", t.statusBar);
+      if (window.SaveBridge && typeof window.SaveBridge.setSystemBarTheme === "function") {
+        try { window.SaveBridge.setSystemBarTheme(t.statusBar, t.navBar, !!t.lightStatus, !!t.lightNav); } catch {}
+      }
+      if (persist) {
+        try { localStorage.setItem(THEME_LS_KEY, t.id); } catch {}
+        if (store.theme !== t.id) {
+          store.theme = t.id;
+          saveStore();
+        }
+      }
+      return t.id;
+    }
 
     function saveStore() {
       const json = JSON.stringify(store);
@@ -678,10 +1194,11 @@
       const amountText = (fail ? "−" : "+") + fmtMoney(c).replace("¥", "¥");
       const meta = [e.note, fmtTime(e.ts)].filter(Boolean).join(" · ");
       const emoji = fail ? "😅" : pickEmoji(e.name);
+      const exclBadge = e.excludeFromGoal ? `<span class="type-tag muted">不计目标</span>` : "";
       return `<article class="record ${fail ? "fail" : ""}" data-id="${esc(e.id)}">
         <div class="record-icon">${emoji}</div>
         <div class="record-main">
-          <div class="record-line"><span class="type-tag ${fail ? "fail" : ""}">${fail ? "没忍住" : "省下了"}</span><span class="record-name">${esc(e.name)}</span></div>
+          <div class="record-line"><span class="type-tag ${fail ? "fail" : ""}">${fail ? "没忍住" : "省下了"}</span>${exclBadge}<span class="record-name">${esc(e.name)}</span></div>
           <div class="record-meta">${esc(meta || "今天")}</div>
         </div>
         <div class="record-amt">${amountText}</div>
@@ -695,9 +1212,16 @@
     function goalStats(goal) {
       const targetCents = centsOf(goal.targetAmount);
       const startCents = centsOf(goal.startAmount || 0);
+      if (goal.status === "completed") {
+        const achievedCents = centsOf(goal.achievedAmount != null ? goal.achievedAmount : goal.targetAmount);
+        const remainingCents = targetCents - achievedCents;
+        const pct = achievedCents <= 0 ? 0 : Math.min(100, Math.floor((achievedCents * 100) / targetCents));
+        return { targetCents, startCents, achievedCents, remainingCents, pct, reached: achievedCents >= targetCents };
+      }
       const startMs = Date.parse(goal.startedAt);
       let delta = 0;
       for (const e of store.entries) {
+        if (e.excludeFromGoal) continue;
         if (Date.parse(e.ts) >= startMs) delta += eCents(e);
       }
       const achievedCents = startCents + delta;
@@ -706,7 +1230,7 @@
       return { targetCents, startCents, achievedCents, remainingCents, pct, reached: achievedCents >= targetCents };
     }
     function netBeforeTs(tsMs) {
-      return sumCents(store.entries.filter((e) => Date.parse(e.ts) < tsMs));
+      return sumCents(store.entries.filter((e) => !e.excludeFromGoal && Date.parse(e.ts) < tsMs));
     }
     function parseDateTimeLocal(value) {
       const m = String(value || "").match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
@@ -763,10 +1287,11 @@
         mini.innerHTML = `🎯 <span>还没设目标，点这里设一个</span> <b>›</b>`;
       } else {
         const st = goalStats(g);
+        const shownAchieved = st.reached ? st.targetCents : st.achievedCents;
         mini.className = "goal-mini";
         mini.innerHTML = `<div class="goal-mini-line"><span class="goal-mini-name">🎯 ${esc(g.name)}</span><span class="goal-mini-pct">${st.pct}% ›</span></div>
           <div class="goal-mini-bar"><i style="width:${st.pct}%"></i></div>
-          <div class="goal-mini-foot"><span>已攒 ${fmtMoney(st.achievedCents)}</span><span>${st.reached ? "已攒够 🎉" : "还差 " + fmtMoney(st.remainingCents)}</span></div>`;
+          <div class="goal-mini-foot"><span>已攒 ${fmtMoney(shownAchieved)}</span><span>${st.reached ? "已攒够 🎉" : "还差 " + fmtMoney(st.remainingCents)}</span></div>`;
       }
     }
 
@@ -788,12 +1313,14 @@
         if (st.achievedCents < 0) callout = `已攒 ${fmtMoney(st.achievedCents)}，还差 ${fmtMoney(st.remainingCents)}。别着急，慢慢补回来就好。`;
         else if (st.reached) callout = st.remainingCents < 0 ? `🎉 已经攒够啦！确认完成后，多出的 ${fmtMoney(-st.remainingCents)} 可以自己选择要不要带到下一个目标。` : `🎉 刚刚好攒够啦！确认完成后，就可以开下一个目标。`;
         else callout = `每存下一笔，都离它更近一点。还差 ${fmtMoney(st.remainingCents)}。`;
+        const shownAchieved = st.reached ? st.targetCents : st.achievedCents;
+        const targetSub = st.reached && st.remainingCents < 0 ? `目标 ${fmtMoney(st.targetCents)}（多出 ${fmtMoney(-st.remainingCents)} 结余）` : `目标 ${fmtMoney(st.targetCents)}`;
         host.innerHTML = `<section class="goal-card ${st.reached ? "reached" : ""}">
           <div class="goal-head"><span class="goal-label">🎯 当前目标</span><span class="goal-status">${st.reached ? "已攒够" : "进行中"}</span></div>
           <h3 class="goal-name">${esc(g.name)}</h3>
           <div class="goal-progress">
             <div class="goal-ring" style="--pct:${st.pct}"><div class="goal-ring-inner"><b>${st.pct}%</b><span>已攒</span></div></div>
-            <div class="goal-nums"><div class="goal-quiet">已攒</div><div class="goal-achieved">${fmtMoney(st.achievedCents)}</div><div class="goal-target">目标 ${fmtMoney(st.targetCents)}</div><div class="goal-start">自 ${esc(fmtStart(g.startedAt))} 起算${esc(startNote)}</div><div class="goal-remaining">${st.reached ? (st.remainingCents < 0 ? "多出 " + fmtMoney(-st.remainingCents) : "刚好达成") : "还差 " + fmtMoney(st.remainingCents)}</div></div>
+            <div class="goal-nums"><div class="goal-quiet">${st.reached ? "已封顶" : "已攒"}</div><div class="goal-achieved">${fmtMoney(shownAchieved)}</div><div class="goal-target">${targetSub}</div><div class="goal-start">自 ${esc(fmtStart(g.startedAt))} 起算${esc(startNote)}</div><div class="goal-remaining">${st.reached ? (st.remainingCents < 0 ? "多出结余 " + fmtMoney(-st.remainingCents) : "已攒够 🎉") : "还差 " + fmtMoney(st.remainingCents)}</div></div>
           </div>
           <div class="goal-formula">＋ 省下了自动加入 · − 没忍住自动扣除</div>
           <div class="goal-month-stats"><div><span>本月净省</span><strong>${fmtMoney(nowMonth.netCents)}</strong></div><div><span>本月没忍住</span><strong class="${nowMonth.failedCents ? "warm" : ""}">${fmtMoney(-nowMonth.failedCents)}</strong></div></div>
@@ -913,21 +1440,86 @@
       document.querySelectorAll(".overlay.show").forEach(closeOverlay);
     }
 
+    function checkGoalGuard(name, amountCents) {
+      const g = activeGoal();
+      const st = g ? goalStats(g) : null;
+      const hitsGoalBurst = !!(g && !st.reached && amountCents >= 50000 && amountCents >= st.remainingCents);
+      const isBigTicket = amountCents > 100000;
+      if (!hitsGoalBurst && !isBigTicket) return null;
+      const cleanItem = String(name || "").toLowerCase().replace(/\s+/g, "");
+      const cleanGoal = g ? String(g.name || "").toLowerCase().replace(/\s+/g, "") : "";
+      const nameMatches = !!(cleanGoal && cleanItem && (cleanItem.includes(cleanGoal) || cleanGoal.includes(cleanItem)));
+      return { g, st, hitsGoalBurst, isBigTicket, nameMatches, amountCents, name };
+    }
+
+    function openGuardModal(guard, onDecide) {
+      const ov = $("guardOverlay");
+      const hasUnreachedGoal = !!(guard.g && guard.st && !guard.st.reached);
+      let lead = "";
+      if (hasUnreachedGoal && guard.nameMatches) {
+        lead = `这笔「<b>${esc(guard.name)}</b>（${fmtMoney(guard.amountCents)}）」和当前目标「<b>${esc(guard.g.name)}</b>」撞名了！不买目标本身可不会凭空变出预算——左脚踩右脚直接 100% 容易原地起飞，确定怎么记？`;
+      } else if (hasUnreachedGoal && guard.hitsGoalBurst) {
+        lead = `这笔「<b>${esc(guard.name)}</b>（${fmtMoney(guard.amountCents)}）」一笔就足以把当前目标「<b>${esc(guard.g.name)}</b>」剩下的 ${fmtMoney(guard.st.remainingCents)} 直接顶满！这是大件，不是零钱——确定它真没买、而且要算进当前目标进度吗？`;
+      } else {
+        lead = `这笔「<b>${esc(guard.name)}</b>（${fmtMoney(guard.amountCents)}）」超过 ¥1000 了——这是大件，不是零钱，确定它原本真打算买、今天真忍住没花吗？`;
+      }
+      const actions = hasUnreachedGoal
+        ? `<button type="button" class="btn-primary" id="guardExcludeBtn">仅记明细，不计入「${esc(guard.g.name)}」</button>
+           <button type="button" class="btn-ghost" id="guardConfirmBtn">确实本来要另买，照常计入</button>
+           <button type="button" class="btn-small" id="guardCancelBtn">取消</button>`
+        : `<button type="button" class="btn-primary" id="guardConfirmBtn">确定真没买，记一笔</button>
+           <button type="button" class="btn-small" id="guardCancelBtn">取消</button>`;
+      ov.innerHTML = `<div class="dialog" role="dialog" aria-modal="true" aria-labelledby="guardTitle">
+        <div class="dialog-head"><h3 id="guardTitle">🛡️ 防左脚踩右脚提醒</h3><button type="button" class="close-x" data-close-overlay aria-label="关闭">×</button></div>
+        <div class="guard-callout">${lead}</div>
+        <div class="goal-actions">${actions}</div>
+      </div>`;
+      showOverlay(ov);
+      const exBtn = $("guardExcludeBtn");
+      if (exBtn) exBtn.addEventListener("click", () => { closeOverlay(ov); onDecide({ excludeFromGoal: true }); });
+      $("guardConfirmBtn").addEventListener("click", () => { closeOverlay(ov); onDecide({ excludeFromGoal: false }); });
+      $("guardCancelBtn").addEventListener("click", () => { closeOverlay(ov); });
+    }
+
+    function commitNewRecord(parsed, type, note, opts) {
+      opts = opts || {};
+      const now = new Date();
+      store.entries.unshift({
+        id: newId("sav"),
+        name: parsed.name,
+        amount: parsed.amount,
+        type: type === "failed" ? "failed" : "saved",
+        note,
+        dayKey: localDateStr(now),
+        ts: now.toISOString(),
+        excludeFromGoal: !!opts.excludeFromGoal,
+        goalGuardConfirmed: !!opts.goalGuardConfirmed,
+      });
+      const savedOk = saveStore();
+      $("quickInput").value = "";
+      $("noteInput").value = "";
+      renderAll();
+      if (!savedOk) return;
+      if (type === "failed") notify(`已记下没忍住 ${fmtMoney(centsOf(parsed.amount))}，下次再守住钱包 💪`);
+      else if (opts.excludeFromGoal) notify(`✅ 已记下 ${fmtMoney(centsOf(parsed.amount))}（仅记明细，不顶替目标）`);
+      else notify(`✅ 已省下 ${fmtMoney(centsOf(parsed.amount))}！`);
+    }
+
     function submitRecord(type) {
       const q = $("quickInput"), n = $("noteInput");
       const parsed = parseSavingsInput(q.value);
       if (!parsed.ok) { notify(parsed.error); q.focus(); return; }
-      const now = new Date();
       const note = [parsed.note, n.value.trim()].filter(Boolean).join(" · ").slice(0, 140);
-      store.entries.unshift({
-        id: newId("sav"), name: parsed.name, amount: parsed.amount, type: type === "failed" ? "failed" : "saved",
-        note, dayKey: localDateStr(now), ts: now.toISOString(),
-      });
-      const savedOk = saveStore();
-      q.value = ""; n.value = "";
-      renderAll();
-      if (!savedOk) return;
-      notify(type === "failed" ? `已记下没忍住 ${fmtMoney(centsOf(parsed.amount))}，下次再守住钱包 💪` : `✅ 已省下 ${fmtMoney(centsOf(parsed.amount))}！`);
+      if (type !== "failed") {
+        const guard = checkGoalGuard(parsed.name, centsOf(parsed.amount));
+        if (guard) {
+          openGuardModal(guard, ({ excludeFromGoal }) => {
+            commitNewRecord(parsed, "saved", note, { excludeFromGoal, goalGuardConfirmed: true });
+          });
+          return;
+        }
+      }
+      commitNewRecord(parsed, type, note, { excludeFromGoal: false, goalGuardConfirmed: false });
     }
 
     function openEdit(id) {
@@ -938,13 +1530,20 @@
       const ov = $("editOverlay");
       ov.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="editTitle">
         <div class="sheet-handle"></div>
-        <div class="sheet-head"><div><h3 id="editTitle">编辑记录</h3><div class="sheet-sub">改完保存，所有统计马上重算</div></div><button type="button" class="close-x" data-close-overlay aria-label="关闭">×</button></div>
+        <div class="sheet-head"><div><h3 id="editTitle">编辑记录</h3><div class="sheet-sub">改完保存，所有统计与目标进度马上重算</div></div><button type="button" class="close-x" data-close-overlay aria-label="关闭">×</button></div>
         <label class="field">名称<input id="editName" class="text-input" type="text" maxlength="60" value="${esc(e.name)}" /></label>
         <label class="field">金额<input id="editAmount" class="text-input" type="text" inputmode="decimal" value="${esc(e.amount)}" /></label>
+        <div class="field">类型
+          <div class="seg-group">
+            <label class="seg-opt"><input type="radio" name="editType" value="saved" ${e.type !== "failed" ? "checked" : ""} /><span>✅ 省下了</span></label>
+            <label class="seg-opt"><input type="radio" name="editType" value="failed" ${e.type === "failed" ? "checked" : ""} /><span>− 没忍住</span></label>
+          </div>
+        </div>
+        <label class="option-card"><input id="editExcludeGoal" type="checkbox" ${e.excludeFromGoal ? "checked" : ""} /><span>仅记明细，不计入当前目标进度</span><small>适合「忍住不买目标本身」等大额记录，避免直接点满目标</small></label>
         <label class="field">备注<input id="editNote" class="text-input" type="text" maxlength="140" value="${esc(e.note)}" /></label>
         <div class="field-row"><label class="field">日期<input id="editDate" type="date" value="${localDateStr(d)}" /></label><label class="field">时间<input id="editTime" type="time" value="${pad2(d.getHours())}:${pad2(d.getMinutes())}" /></label></div>
         <button type="button" class="btn-primary" id="editSaveBtn">✓ 保存修改</button>
-        <div class="center-hint">保存后会重新排序，并更新所有统计</div>
+        <div class="center-hint">保存后会重新排序，并更新所有统计与目标进度</div>
         <button type="button" class="link-danger" id="editDeleteBtn">删除这条记录</button>
       </div>`;
       showOverlay(ov);
@@ -957,6 +1556,21 @@
       setTimeout(() => { const n = $("editName"); if (n) n.focus(); }, 60);
     }
 
+    function applySaveEdit(e, patch) {
+      e.name = patch.name;
+      e.amount = patch.amount;
+      e.type = patch.type;
+      e.excludeFromGoal = patch.excludeFromGoal;
+      if (patch.goalGuardConfirmed) e.goalGuardConfirmed = true;
+      e.note = patch.note;
+      e.dayKey = patch.dayKey;
+      e.ts = patch.ts;
+      const savedOk = saveStore();
+      closeOverlay($("editOverlay"));
+      renderAll();
+      if (savedOk) notify("已保存修改");
+    }
+
     function saveEdit() {
       const e = store.entries.find((x) => x.id === editingId);
       if (!e) { closeOverlay($("editOverlay")); return; }
@@ -964,18 +1578,34 @@
       const amountCents = parseAmountFromInput($("editAmount").value);
       const dateC = $("editDate").value, timeC = $("editTime").value;
       const dt = parseEditDateTime(dateC, timeC);
+      const typeRadio = document.querySelector('input[name="editType"]:checked');
+      const nextType = typeRadio && typeRadio.value === "failed" ? "failed" : "saved";
+      const excludeFromGoal = !!($("editExcludeGoal") && $("editExcludeGoal").checked);
       if (!name) { notify("名称不能为空"); $("editName").focus(); return; }
       if (amountCents == null) { notify("请输入大于 0 的金额，最多两位小数"); $("editAmount").focus(); return; }
       if (!dt) { notify("日期或时间格式不对"); return; }
-      e.name = name.slice(0, 60);
-      e.amount = amountCents / 100;
-      e.note = $("editNote").value.trim().slice(0, 140);
-      e.dayKey = dateC;
-      e.ts = dt.toISOString();
-      const savedOk = saveStore();
-      closeOverlay($("editOverlay"));
-      renderAll();
-      if (savedOk) notify("已保存修改");
+      const patch = {
+        name: name.slice(0, 60),
+        amount: amountCents / 100,
+        type: nextType,
+        excludeFromGoal,
+        goalGuardConfirmed: !!e.goalGuardConfirmed,
+        note: $("editNote").value.trim().slice(0, 140),
+        dayKey: dateC,
+        ts: dt.toISOString(),
+      };
+      if (nextType === "saved" && !excludeFromGoal && !e.goalGuardConfirmed) {
+        const guard = checkGoalGuard(patch.name, amountCents);
+        if (guard) {
+          openGuardModal(guard, ({ excludeFromGoal: ex }) => {
+            patch.excludeFromGoal = ex;
+            patch.goalGuardConfirmed = true;
+            applySaveEdit(e, patch);
+          });
+          return;
+        }
+      }
+      applySaveEdit(e, patch);
     }
 
     let undoState = null;
@@ -1120,10 +1750,18 @@
         const choice = (document.querySelector('input[name="goalCarryMode"]:checked') || {}).value || "zero";
         if (choice === "carry") startAmount = (ctx.carryCents || 0) / 100;
         prevGoal = store.goals.find((x) => x.id === ctx.prevGoalId) || null;
-        if (prevGoal) prevGoal.surplusUsed = true;
+        if (prevGoal) {
+          prevGoal.surplusUsed = true;
+          const prevDoneMs = Date.parse(prevGoal.completedAt || 0);
+          if (Number.isFinite(prevDoneMs)) startedAt = new Date(Math.max(Date.now(), prevDoneMs + 1)).toISOString();
+        }
       } else if (ctx.kind === "plain") {
         prevGoal = store.goals.find((x) => x.id === ctx.prevGoalId) || null;
-        if (prevGoal) prevGoal.surplusUsed = true;
+        if (prevGoal) {
+          prevGoal.surplusUsed = true;
+          const prevDoneMs = Date.parse(prevGoal.completedAt || 0);
+          if (Number.isFinite(prevDoneMs)) startedAt = new Date(Math.max(Date.now(), prevDoneMs + 1)).toISOString();
+        }
       }
       if (prevGoal && prevGoal.status !== "completed") prevGoal = null;
       store.goals.push({ id: newId("goal"), name: name.slice(0, 60), targetAmount: targetC / 100, startAmount: round2(startAmount), startedAt, status: "active" });
@@ -1161,7 +1799,7 @@
         const when = g.completedAt ? fmtWhen(g.completedAt) : "";
         return `<div class="history-item"><b>${esc(g.name)}</b><span>目标 ${fmtMoney(centsOf(g.targetAmount))} · 攒到 ${fmtMoney(centsOf(g.achievedAmount || 0))} · 结余 ${fmtMoney(centsOf(g.surplus || 0))}</span><span>${when}</span></div>`;
       }).join("") || `<div class="small">还没有完成的目标。</div>`;
-      $("goalHistoryOverlay").innerHTML = `<div class="sheet" role="dialog" aria-modal="true"><div class="sheet-handle"></div><div class="sheet-head"><div><h3>已完成的目标</h3><div class="sheet-sub">每一个达成的目标，都算数</div></div><button type="button" class="close-x" data-close-overlay aria-label="关闭">×</button></div>${rows}</div>`;
+      $("goalHistoryOverlay").innerHTML = `<div class="sheet" role="dialog" aria-modal="true"><div class="sheet-handle"></div><div class="sheet-head"><div><h3>已完成的目标</h3><div class="sheet-sub">每一个达成的目标都算数 · 已归档目标不随之后编辑回滚</div></div><button type="button" class="close-x" data-close-overlay aria-label="关闭">×</button></div>${rows}</div>`;
       showOverlay($("goalHistoryOverlay"));
     }
 
@@ -1177,8 +1815,25 @@
       $("renameInput").addEventListener("keydown", (ev) => { if (ev.key === "Enter") $("renameSaveBtn").click(); });
     }
 
+    function openThemePicker() {
+      const ov = $("themeOverlay");
+      const cards = THEME_ORDER.map((id) => {
+        const t = THEMES[id];
+        return `<button type="button" class="theme-opt ${activeThemeId === id ? "active" : ""}" data-action="pick-theme" data-id="${id}">
+          <span class="theme-swatch" style="background:${t.swatch}"></span>
+          <span class="theme-meta"><b>${esc(t.name)}</b><span>${esc(t.desc)}</span></span>
+        </button>`;
+      }).join("");
+      ov.innerHTML = `<div class="dialog" role="dialog" aria-modal="true" aria-labelledby="themeTitle">
+        <div class="dialog-head"><h3 id="themeTitle">🎨 切换主题色</h3><button type="button" class="close-x" data-close-overlay aria-label="关闭">×</button></div>
+        <div class="small">选择喜欢的 AI 配色，偏好会自动保存，安卓端同步切换状态栏与导航栏风格。</div>
+        <div class="theme-grid">${cards}</div>
+      </div>`;
+      showOverlay(ov);
+    }
+
     function exportPayload() {
-      return { version: STORE_VERSION, title: store.title, entries: store.entries, goals: store.goals };
+      return { version: STORE_VERSION, title: store.title, theme: activeThemeId, entries: store.entries, goals: store.goals };
     }
     function snapshotSummaries() {
       return store.snapshots.map((s) => {
@@ -1268,9 +1923,11 @@
       if (!pendingImport) return;
       makeSnapshot("导入前");
       const snapshots = store.snapshots;
-      store = { version: STORE_VERSION, title: pendingImport.title, entries: pendingImport.entries, goals: pendingImport.goals, snapshots };
+      store = { version: STORE_VERSION, title: pendingImport.title, theme: pendingImport.theme || activeThemeId, entries: pendingImport.entries, goals: pendingImport.goals, snapshots };
       pendingImport = null;
       viewMonth = currentMonthKey();
+      if (store.theme && THEMES[store.theme]) applyTheme(store.theme, false);
+      try { localStorage.setItem(THEME_LS_KEY, activeThemeId); } catch {}
       const savedOk = saveStore();
       closeOverlay($("backupOverlay"));
       renderAll();
@@ -1282,7 +1939,7 @@
       if (!snap) return;
       makeSnapshot("恢复前");
       const snapshots = store.snapshots;
-      store = { version: STORE_VERSION, title: snap.state.title, entries: JSON.parse(JSON.stringify(snap.state.entries)), goals: JSON.parse(JSON.stringify(snap.state.goals)), snapshots };
+      store = { version: STORE_VERSION, title: snap.state.title, theme: activeThemeId, entries: JSON.parse(JSON.stringify(snap.state.entries)), goals: JSON.parse(JSON.stringify(snap.state.goals)), snapshots };
       viewMonth = currentMonthKey();
       saveStore();
       closeOverlay($("backupOverlay"));
@@ -1317,6 +1974,8 @@
           else if (Math.abs(e.amount - Math.round(e.amount * 100) / 100) > 1e-9) { errors.push(p + "：金额最多两位小数"); bad = true; }
           if (e.type !== undefined && e.type !== "saved" && e.type !== "failed") { errors.push(p + "：type 只能是 saved 或 failed"); bad = true; }
           if (e.note !== undefined && typeof e.note !== "string") { errors.push(p + "：备注必须是文字"); bad = true; }
+          if (e.excludeFromGoal !== undefined && typeof e.excludeFromGoal !== "boolean") { errors.push(p + "：excludeFromGoal 必须是布尔值"); bad = true; }
+          if (e.goalGuardConfirmed !== undefined && typeof e.goalGuardConfirmed !== "boolean") { errors.push(p + "：goalGuardConfirmed 必须是布尔值"); bad = true; }
           const ts = typeof e.ts === "string" ? Date.parse(e.ts) : NaN;
           if (!Number.isFinite(ts)) { errors.push(p + "：ts 时间格式不正确"); bad = true; }
           if (e.dayKey !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(String(e.dayKey))) { errors.push(p + "：dayKey 日期格式不正确"); bad = true; }
@@ -1330,6 +1989,7 @@
             id: typeof e.id === "string" ? e.id : newId("sav"), name: name.slice(0, 60), amount: Math.round(e.amount * 100) / 100,
             type: e.type === "failed" ? "failed" : "saved", note: typeof e.note === "string" ? e.note.slice(0, 140) : "",
             dayKey: e.dayKey || localDateStr(new Date(ts)), ts: new Date(ts).toISOString(),
+            excludeFromGoal: !!e.excludeFromGoal, goalGuardConfirmed: !!e.goalGuardConfirmed,
           });
         });
       }
@@ -1371,7 +2031,7 @@
       }
       if (activeCount > 1) errors.push("最多只能有一个进行中的目标");
       if (errors.length) return { ok: false, errors };
-      return { ok: true, errors: [], store: { version: STORE_VERSION, title: typeof obj.title === "string" && obj.title.trim() ? obj.title.trim().slice(0, 20) : "今日省钱", entries, goals } };
+      return { ok: true, errors: [], store: { version: STORE_VERSION, title: typeof obj.title === "string" && obj.title.trim() ? obj.title.trim().slice(0, 20) : "今日省钱", theme: typeof obj.theme === "string" && THEMES[obj.theme] ? obj.theme : "", entries, goals } };
     }
 
     document.addEventListener("click", (ev) => {
@@ -1381,6 +2041,7 @@
       if (!a) return;
       const action = a.dataset.action, id = a.dataset.id;
       if (action === "edit-entry") openEdit(id);
+      else if (action === "pick-theme") { applyTheme(id, true); closeOverlay($("themeOverlay")); notify("已切换主题：" + (THEMES[id] ? THEMES[id].name : id)); }
       else if (action === "month-prev") { viewMonth = shiftMonth(viewMonth, -1); renderReview(); }
       else if (action === "month-next") { viewMonth = shiftMonth(viewMonth, 1); renderReview(); }
       else if (action === "month-now") { viewMonth = currentMonthKey(); renderReview(); }
@@ -1446,6 +2107,7 @@
       $("failBtn").addEventListener("click", () => submitRecord("failed"));
       $("quickInput").addEventListener("keydown", (ev) => { if (ev.key === "Enter") { ev.preventDefault(); submitRecord("saved"); } });
       document.querySelectorAll(".chip").forEach((btn) => btn.addEventListener("click", () => { const q = $("quickInput"); q.value = btn.dataset.raw || ""; q.focus(); }));
+      $("themeBtn").addEventListener("click", openThemePicker);
       $("backupBtn").addEventListener("click", openBackup);
       $("renameBtn").addEventListener("click", openRename);
       $("renameBtn").addEventListener("keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); openRename(); } });
@@ -1462,9 +2124,10 @@
       },
     };
     window.SaveTodayTest = {
-      parseSavingsInput, fmtMoney, fmtCompact, localDateStr, sumCents, splitTotals, goalStats, validateImportObject, copyBackupText,
+      parseSavingsInput, fmtMoney, fmtCompact, localDateStr, sumCents, splitTotals, goalStats, validateImportObject, copyBackupText, applyTheme, THEMES, THEME_LS_KEY,
     };
 
+    applyTheme(resolveInitialTheme(), false);
     init();
     renderAll();
     syncViewport();

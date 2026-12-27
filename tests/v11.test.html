@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>v1.1.0 浏览器测试</title>
+<title>v1.2.0 浏览器测试</title>
 <style>
   body { font: 14px/1.6 -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif; padding: 20px; color: #163026; }
   h1 { font-size: 20px; margin: 0 0 8px; }
@@ -345,9 +345,101 @@
     check(/2 MB/.test(w.document.getElementById("importPreview").textContent), "超 2MB 导入文本应拦截");
   }]);
 
+  tests.push(["v1.2.0 防抽象规则：小额/单纯撞名不拦截；大额顶满目标弹确认且可仅记明细", async () => {
+    const now = new Date();
+    // 1) 小额哪怕叫奶茶撞名目标，也不拦截
+    const milkGoal = { id: "g-milk", name: "奶茶", targetAmount: 100, startAmount: 0, startedAt: new Date(now.getTime() - 3600000).toISOString(), status: "active" };
+    const wMilk = await boot(Object.assign(baseStore([]), { goals: [milkGoal] }));
+    wMilk.document.getElementById("quickInput").value = "蜜雪冰城奶茶 8块";
+    wMilk.document.getElementById("saveBtn").click();
+    check(!wMilk.document.getElementById("guardOverlay").classList.contains("show"), "小额撞名不应误伤拦截");
+    check(wMilk.SaveTodayTest.goalStats(JSON.parse(localStorage.getItem(LS_KEY)).goals[0]).achievedCents === 800, "小额撞名应直接计入目标");
+
+    // 2) 5070ti 忍住没买 8000 -> 触发防左脚踩右脚弹窗，点仅记明细不计目标
+    const goal = { id: "g-5070", name: "5070ti", targetAmount: 8000, startAmount: 0, startedAt: new Date(now.getTime() - 3600000).toISOString(), status: "active" };
+    const w = await boot(Object.assign(baseStore([]), { goals: [goal] }));
+    w.document.getElementById("quickInput").value = "5070ti忍住没买 8000";
+    w.document.getElementById("saveBtn").click();
+    check(w.document.getElementById("guardOverlay").classList.contains("show"), "大额顶穿目标应弹出防左脚踩右脚确认框");
+    check(w.document.getElementById("guardOverlay").textContent.includes("撞名"), "弹窗文案应点名撞名：" + w.document.getElementById("guardOverlay").textContent);
+    w.document.getElementById("guardExcludeBtn").click();
+    check(!w.document.getElementById("guardOverlay").classList.contains("show"), "选择后应关闭弹窗");
+    const s = JSON.parse(localStorage.getItem(LS_KEY));
+    check(s.entries.length === 1 && s.entries[0].excludeFromGoal === true && s.entries[0].goalGuardConfirmed === true, "应落盘 excludeFromGoal=true");
+    check(w.document.getElementById("todayNet").textContent.includes("8000.00"), "首页今日净省仍应记入 8000");
+    check(w.document.getElementById("homeList").textContent.includes("不计目标"), "列表应标注不计目标");
+    const st = w.SaveTodayTest.goalStats(s.goals[0]);
+    check(st.achievedCents === 0 && st.pct === 0, "excludeFromGoal 条目不能把 5070ti 顶满，实为 " + JSON.stringify(st));
+  }]);
+
+  tests.push(["v1.2.0 规则：编辑改类型/删除回滚目标进度，且确认过的记录编辑不再反复弹窗", async () => {
+    const now = new Date();
+    const goal = { id: "g-roll", name: "相机", targetAmount: 1000, startAmount: 0, startedAt: new Date(now.getTime() - 3600000).toISOString(), status: "active" };
+    const w = await boot(Object.assign(baseStore([]), { goals: [goal] }));
+    w.document.getElementById("quickInput").value = "忍住的大件 1200";
+    w.document.getElementById("saveBtn").click();
+    check(w.document.getElementById("guardOverlay").classList.contains("show"), "超过 1000 顶穿目标应弹窗");
+    w.document.getElementById("guardConfirmBtn").click();
+    let s = JSON.parse(localStorage.getItem(LS_KEY));
+    check(s.entries[0].goalGuardConfirmed === true && s.entries[0].excludeFromGoal === false, "确认计入应记住 goalGuardConfirmed");
+    check(w.SaveTodayTest.goalStats(s.goals[0]).pct === 100, "确认计入后应达成 100%");
+    // 再次编辑改备注或金额，不再重复弹 guardOverlay
+    w.document.querySelector('[data-action="edit-entry"]').click();
+    w.document.getElementById("editAmount").value = "1300";
+    w.document.getElementById("editSaveBtn").click();
+    check(!w.document.getElementById("guardOverlay").classList.contains("show"), "已确认的记录再次编辑不应反复弹窗");
+    // 改成没忍住，目标应从 100% 回滚为负进度 0%
+    w.document.querySelector('[data-action="edit-entry"]').click();
+    w.document.querySelector('input[name="editType"][value="failed"]').click();
+    w.document.getElementById("editSaveBtn").click();
+    s = JSON.parse(localStorage.getItem(LS_KEY));
+    const stAfter = w.SaveTodayTest.goalStats(s.goals[0]);
+    check(!stAfter.reached && stAfter.pct === 0 && stAfter.achievedCents === -130000, "改成没忍住后目标进度必须回滚：" + JSON.stringify(stAfter));
+  }]);
+
+  tests.push(["v1.2.0 规则：已完成目标冻结 & 同一笔不重复算给下个目标", async () => {
+    const now = new Date();
+    const done = { id: "g-frozen", name: "老目标", targetAmount: 100, startAmount: 0, achievedAmount: 120, surplus: 20, surplusUsed: false, status: "completed", startedAt: new Date(now.getTime() - 7200000).toISOString(), completedAt: new Date(now.getTime() - 3600000).toISOString() };
+    const eLate = nowEntry({ id: "late-1", name: "后续大额", amount: 500, type: "saved" });
+    const w = await boot(Object.assign(baseStore([eLate]), { goals: [done] }));
+    const frozenStats = w.SaveTodayTest.goalStats(JSON.parse(localStorage.getItem(LS_KEY)).goals[0]);
+    check(frozenStats.achievedCents === 12000 && frozenStats.pct === 100, "已完成目标必须冻结在 achievedAmount=120：" + JSON.stringify(frozenStats));
+  }]);
+
+  tests.push(["v1.2.0 六套 AI 主题切换、持久化与原生状态栏桥接", async () => {
+    const w = await boot(baseStore([]));
+    const bridgeCalls = [];
+    w.SaveBridge = {
+      saveData: () => true,
+      setSystemBarTheme: (s, n, ls, ln) => bridgeCalls.push({ s, n, lightStatus: ls, lightNav: ln }),
+    };
+    w.document.getElementById("themeBtn").click();
+    check(w.document.getElementById("themeOverlay").classList.contains("show"), "主题选择器应打开");
+    check(w.document.querySelectorAll('#themeOverlay [data-action="pick-theme"]').length === 6, "应有 6 套主题可选");
+    w.document.querySelector('#themeOverlay [data-id="grok"]').click();
+    check(w.document.documentElement.dataset.theme === "grok", "应切换到 grok 主题");
+    check(localStorage.getItem(w.SaveTodayTest.THEME_LS_KEY) === "grok", "主题应写入 localStorage");
+    check(bridgeCalls.length === 1 && bridgeCalls[0].lightStatus === false && bridgeCalls[0].lightNav === false, "Grok 黑应通知安卓暗色系统栏");
+    w.document.getElementById("themeBtn").click();
+    w.document.querySelector('#themeOverlay [data-id="gpt"]').click();
+    check(bridgeCalls[1].lightStatus === true && bridgeCalls[1].lightNav === true, "GPT 白应切为浅色系统栏黑字");
+    // 重新加载页面验证主题持久化恢复
+    const w2 = await boot(JSON.parse(localStorage.getItem(LS_KEY)));
+    w2.SaveTodayTest.applyTheme("claude", true);
+    const reloaded = await (async () => {
+      const loaded = waitFrameLoad();
+      frame.src = new URL("../docs/index.html?test=1&run=" + (++loadSeq), location.href).href;
+      const win = await loaded;
+      await new Promise((r) => setTimeout(r, 80));
+      return win;
+    })();
+    check(reloaded.document.documentElement.dataset.theme === "claude", "重开页面应记住 claude 主题");
+  }]);
+
   (async function () {
     for (const [name, fn] of tests) await run(name, fn);
     localStorage.removeItem(LS_KEY);
+    localStorage.removeItem("guian_save_today_theme_v1");
     const passed = results.filter((r) => r.ok).length;
     const failed = results.length - passed;
     statusEl.textContent = (failed ? "FAILED " : "DONE ") + passed + " passed, " + failed + " failed";
